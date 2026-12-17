@@ -189,7 +189,7 @@ async function pdfToPdfA(inputPath, outputPath) {
       throw unavailable
     }
     const defPath = `${outputPath}.PDFA_def.ps`
-    const escapedProfile = profile.replace(/\\\\/g, '/').replace(/[()]/g, '\\\\const pdfToPowerPoint = (inputPath, outputPath) => libreOfficeConvert(inputPath, outputPath, 'pptx')')
+    const escapedProfile = profile.split('\\\\').join('/').split('(').join('\\\\(').split(')').join('\\\\)')
     const definition = `/ICCProfile (${escapedProfile}) def
 [/_objdef {icc_PDFA} /type /stream /OBJ pdfmark
 [{icc_PDFA} << /N 3 >> /PUT pdfmark
