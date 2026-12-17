@@ -2,7 +2,7 @@ import 'server-only';
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-type ConversionTool = 'pdf-to-word' | 'word-to-pdf';
+type ConversionTool = 'pdf-to-word' | 'word-to-pdf' | 'pdf-to-excel';
 
 type Config = {
   url: string;
