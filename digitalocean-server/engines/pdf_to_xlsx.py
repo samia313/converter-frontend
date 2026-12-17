@@ -17,11 +17,11 @@ MAX_TABLES = 200
 def clean_cell(value):
     if value is None:
         return ""
-    return re.sub(r"\\s+", " ", str(value)).strip()
+    return re.sub(r"\s+", " ", str(value)).strip()
 
 
 def unique_sheet_name(title, used):
-    base = re.sub(r"[\\\\/*?:\\[\\]]", "_", title).strip("' ") or "Table"
+    base = re.sub(r"[\\/*?:\[\]]", "_", title).strip("' ") or "Table"
     base = base[:31]
     candidate = base
     counter = 2
