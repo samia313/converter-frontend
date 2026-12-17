@@ -37,9 +37,11 @@ jobs:
       - name: Install conversion server dependencies
         working-directory: digitalocean-server
         run: npm install
+      - name: Install PDF to Excel test fixture dependency
+        run: python3 -m pip install reportlab
       - name: Python engine syntax check
         working-directory: digitalocean-server
-        run: python3 -m py_compile engines/pdf_to_docx.py
+        run: python3 -m py_compile engines/pdf_to_docx.py engines/pdf_to_xlsx.py
 
       - name: Syntax check
         working-directory: digitalocean-server
@@ -47,3 +49,7 @@ jobs:
       - name: PDF to Word engine smoke test
         working-directory: digitalocean-server
         run: npm run test:pdf-to-word
+
+      - name: PDF to Excel extraction smoke test
+        working-directory: digitalocean-server
+        run: npm run test:pdf-to-excel
