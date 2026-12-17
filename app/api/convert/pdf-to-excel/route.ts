@@ -1,21 +1,56 @@
-/**
- * PDF to Excel API route.
- *
- * The previous file contained only an unexported DOM-polyfill helper, so
- * Next.js could not compile it as a route module. Keep this endpoint explicit
- * until the real conversion implementation is connected; never return a
- * fabricated successful conversion.
- */
+import { enforceRateLimit } from '@/lib/rate-limit';
+import { NextRequest, NextResponse } from 'next/server';
+import { submitConversion } from '@/lib/pdfilio-conversion';
 
-export const runtime = "nodejs";
+export const runtime = 'nodejs';
+export const maxDuration = 120;
+export const dynamic = 'force-dynamic';
 
-export async function POST(): Promise<Response> {
-  return Response.json(
-    {
-      success: false,
-      error: "PDF to Excel conversion is temporarily unavailable.",
-      code: "PDF_TO_EXCEL_NOT_IMPLEMENTED",
-    },
-    { status: 501 }
-  );
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+
+export async function POST(request: NextRequest) {
+  const rateLimitResponse = await enforceRateLimit(request, { namespace: 'conversion', limit: 10, window: '1 m' });
+  if (rateLimitResponse) return rateLimitResponse;
+
+  try {
+    const formData = await request.formData();
+    const file = formData.get('file');
+
+    if (!(file instanceof File)) {
+      return NextResponse.json(
+        { success: false, error: 'Please select a PDF file' },
+        { status: 400 }
+      );
+    }
+
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      return NextResponse.json(
+        { success: false, error: 'Only PDF files are supported' },
+        { status: 415 }
+      );
+    }
+
+    if (file.size === 0 || file.size > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { success: false, error: 'File must be between 1 byte and 50 MB' },
+        { status: 413 }
+      );
+    }
+
+    const result = await submitConversion(file, 'pdf-to-excel');
+
+    return NextResponse.json({
+      success: true,
+      accessToken: result.accessToken,
+      status: 'queued',
+    }, {
+      status: 202,
+      headers: { 'Cache-Control': 'no-store' },
+    });
+  } catch {
+    return NextResponse.json(
+      { success: false, error: 'Could not submit PDF to Excel conversion job' },
+      { status: 502 }
+    );
+  }
 }
