@@ -18,9 +18,8 @@ export const redirectedGuideSlugs = new Set([
 const corePages = ['/', '/tools', '/features', '/blog', '/ai-tools', '/comparisons', '/guides', '/use-cases', '/security', '/about', '/contact', '/pricing', '/faq', '/privacy', '/terms', '/cookies']
 
 // Only routes that currently have a real page are published in sitemaps.
-// The six missing landing pages stay out until their page + processing workflow exist.
-const notYetImplemented = new Set(['pdf-to-pdfa', 'repair-pdf', 'scan-pdf', 'compare-pdf', 'pdf-form'])
-const publishedTools = requestedTools.filter((tool) => !notYetImplemented.has(tool.slug))
+// Publish requested tools only after their landing page and processing workflow are present.
+const publishedTools = requestedTools)
 const pdfTools = publishedTools.filter((tool) => tool.group === 'pdf').map((tool) => tool.slug)
 const converters = publishedTools.filter((tool) => tool.group === 'converter').map((tool) => tool.slug)
 const securityEditing = ['edit-pdf', 'sign-pdf', 'watermark-pdf', 'unlock-pdf', 'protect-pdf', 'redact-pdf']
