@@ -19,7 +19,7 @@ const corePages = ['/', '/tools', '/features', '/blog', '/ai-tools', '/compariso
 
 // Only routes that currently have a real page are published in sitemaps.
 // Publish requested tools only after their landing page and processing workflow are present.
-const publishedTools = requestedTools)
+const publishedTools = requestedTools
 const pdfTools = publishedTools.filter((tool) => tool.group === 'pdf').map((tool) => tool.slug)
 const converters = publishedTools.filter((tool) => tool.group === 'converter').map((tool) => tool.slug)
 const securityEditing = ['edit-pdf', 'sign-pdf', 'watermark-pdf', 'unlock-pdf', 'protect-pdf', 'redact-pdf']
