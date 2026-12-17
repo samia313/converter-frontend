@@ -28,32 +28,32 @@ function MessageCircleIcon(props: any) {
 }
 
 const CANONICAL_AI_ROUTES: Record<string, string> = {
-  chat: '/ai-document-chat-tool',
+  chat: '/pdf-chat',
   translation: '/translate-pdf-online',
   summarization: '/ai-summary',
   research: '/ai-research-assistant',
-  rewriting: '/ai-document-rewriter',
-  extraction: '/ocr',
+  rewriting: '/ai-rewrite-pdf',
+  extraction: '/ai-ocr',
 };
 
-// Prefer the closest matching published landing page; use category routes only as a safe fallback.
+// All synonymous AI tool cards point to the single canonical landing page.
 const TOOL_ROUTES_BY_SLUG: Record<string, string> = {
   'ai-chat-pdf': '/pdf-chat',
-  'ai-document-chat': '/ai-document-chat-tool',
-  'ai-chat-large-pdf': '/ai-document-chat-tool',
-  'ai-chat-scanned-pdf': '/ai-document-chat-tool',
+  'ai-document-chat': '/pdf-chat',
+  'ai-chat-large-pdf': '/pdf-chat',
+  'ai-chat-scanned-pdf': '/pdf-chat',
   'ai-chat-pdf-without-login': '/pdf-chat',
   'ai-document-translation-tool': '/translate-pdf-online',
   'ai-ocr-pdf-translator': '/translate-pdf-online',
   'ai-document-translator': '/translate-pdf-online',
   'ai-document-summarizer': '/ai-summary',
   'ai-file-summarizer': '/ai-summary',
-  'ai-academic-research-assistant': '/ai-academic-research-assistant',
-  'ai-dissertation-assistant': '/ai-dissertation-assistant',
-  'ai-document-research-assistant': '/ai-document-research-assistant',
-  'ai-journal-research-assistant': '/ai-journal-research-assistant',
-  'ai-document-rewriter': '/ai-document-rewriter',
-  'ai-ocr': '/ocr',
+  'ai-academic-research-assistant': '/ai-research-assistant',
+  'ai-dissertation-assistant': '/ai-research-assistant',
+  'ai-document-research-assistant': '/ai-research-assistant',
+  'ai-journal-research-assistant': '/ai-research-assistant',
+  'ai-document-rewriter': '/ai-rewrite-pdf',
+  'ai-ocr': '/ai-ocr',
 };
 
 function ToolCard({ tool }: { tool: (typeof AI_TOOLS_MAPPING)[0] }) {
