@@ -233,7 +233,7 @@ const nextConfig = {
     { source: '/free-chat-with-pdf', destination: '/pdf-chat', permanent: true },
     { source: '/secure-ai-pdf-chat', destination: '/pdf-chat', permanent: true },
     { source: '/pdf-ai-analyzer', destination: '/pdf-chat', permanent: true },
-    { source: '/ai-ocr', destination: '/ocr', permanent: true },
+    // /ai-ocr is retained as the distinct AI OCR tool; /ocr remains standard OCR.
 
     // Consolidate duplicate core tool landing URLs into one canonical URL per intent.
     { source: '/merge-pdf-files', destination: '/merge-pdf', permanent: true },
@@ -296,6 +296,20 @@ const nextConfig = {
     { source: '/blog/pdf-translator-for-whatsapp', destination: '/translate-pdf-online', permanent: true },
     { source: '/blog/pdf-encryption-for-whatsapp', destination: '/protect-pdf', permanent: true },
     { source: '/blog/pdf-sharing-for-whatsapp', destination: '/protect-pdf', permanent: true },
+
+    // One canonical route per requested tool; retire duplicate/near-duplicate landing pages.
+    { source: '/pdf-abstract-generator', destination: '/ai-summary', permanent: true },
+    { source: '/ai-academic-research-assistant', destination: '/ai-research-assistant', permanent: true },
+    { source: '/ai-dissertation-assistant', destination: '/ai-research-assistant', permanent: true },
+    { source: '/ai-document-research-assistant', destination: '/ai-research-assistant', permanent: true },
+    { source: '/ai-journal-research-assistant', destination: '/ai-research-assistant', permanent: true },
+    { source: '/ai-research-analysis-tool', destination: '/ai-research-assistant', permanent: true },
+    { source: '/ai-research-writing-assistant', destination: '/ai-research-assistant', permanent: true },
+    { source: '/ai-study-research-assistant', destination: '/ai-research-assistant', permanent: true },
+    { source: '/ai-thesis-research-assistant', destination: '/ai-research-assistant', permanent: true },
+    { source: '/best-ai-research-assistant', destination: '/ai-research-assistant', permanent: true },
+    { source: '/ai-document-rewriter', destination: '/ai-rewrite-pdf', permanent: true },
+    { source: '/academic-pdf-rewriter', destination: '/ai-rewrite-pdf', permanent: true },
 
     // Consolidate duplicate PDF summarization landing pages.
   ],
