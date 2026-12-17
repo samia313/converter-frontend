@@ -77,6 +77,22 @@ router.post('/pdf-to-word', upload.single('file'), async (req, res, next) => {
   } catch (error) { next(error) } finally { cleanupFile(req.file?.path); cleanupFile(outputPath) }
 })
 
+router.post('/pdf-to-pdfa', upload.single('file'), async (req, res, next) => {
+  let outputPath
+  try {
+    const file = requireFile(req)
+    outputPath = path.join(settings.uploadTempDir, `${uuidv4()}.pdf`)
+    const downloadUrl = await convertAndUpload({
+      inputPath: file.path,
+      outputPath,
+      filename: `${path.basename(file.originalname, '.pdf')}-pdfa.pdf`,
+      mimeType: 'application/pdf',
+      converter: converters.pdfToPdfA,
+    })
+    res.json({ success: true, format: 'pdf', standard: 'PDF/A-2', downloadUrl })
+  } catch (error) { next(error) } finally { cleanupFile(req.file?.path); cleanupFile(outputPath) }
+})
+
 router.post('/pdf-to-excel', upload.single('file'), async (req, res, next) => {
   let outputPath
   try {

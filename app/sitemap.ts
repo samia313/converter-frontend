@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { guides as coreGuides } from '@/lib/content/how-to-guides'
 import { additionalGuides } from '@/lib/content/additional-guides'
 import { redirectedGuideSlugs } from '@/lib/seo/sitemap-categories'
+import { requestedTools } from '@/lib/seo/requested-tool-catalog'
 
 const BASE_URL = 'https://pdfilio.com'
 const guides = [...coreGuides, ...additionalGuides].filter((guide) => !redirectedGuideSlugs.has(guide.slug))
@@ -31,69 +32,11 @@ const staticPages = [
   ['/cookies', 0.3, 'yearly'],
 ] as const
 
-const canonicalToolSlugs = [
-  'merge-pdf',
-  'split-pdf',
-  'compress-pdf',
-  'rotate-pdf',
-  'view-and-annotate',
-  'organize-pdf',
-  'remove-pages',
-  'crop-pdf',
-  'page-numbers',
-  'word-to-pdf',
-  'excel-to-pdf',
-  'powerpoint-to-pdf',
-  'jpg-to-pdf',
-  'html-to-pdf',
-  'image-to-pdf',
-  'pdf-to-word',
-  'pdf-to-excel',
-  'pdf-to-powerpoint',
-  'pdf-to-jpg',
-  'pdf-to-png',
-  'ocr',
-  'edit-pdf',
-  'ai-summary',
-  'translate-pdf-online',
-  'pdf-chat',
-  'ai-rewrite-pdf',
-  'ai-resume-builder',
-  'ai-contract-analyzer',
-  'ai-invoice',
-  'ai-cover-letter-generator',
-  'ai-business-proposal',
-  'ai-notes-generator',
-  'ai-quiz-generator',
-  'ai-table-extraction',
-  'pdf-metadata-editor',
-  'batch-conversion',
-  'qr-code-generator',
-  'password-protect-pdf',
-  'watermark-pdf',
-  'redact-pdf',
-  'protect-pdf',
-  'unlock-pdf',
-  'sign-pdf',
-  'flatten-pdf',
-  'extract-pages',
-].map((slug) => ({ path: `/${slug}`, priority: 0.9, changeFrequency: 'monthly' as const }))
-
-const canonicalAiPages = [
-  'ai-document-rewriter',
-  'ai-research-writing-assistant',
-  'ai-document-chat-tool',
-  'ai-research-assistant',
-  'ai-academic-research-assistant',
-  'ai-dissertation-assistant',
-  'ai-document-research-assistant',
-  'ai-journal-research-assistant',
-  'ai-thesis-research-assistant',
-  'ai-research-analysis-tool',
-  'ai-study-research-assistant',
-  'ai-pdf-reader',
-  'pdf-abstract-generator',
-].map((slug) => ({ path: `/${slug}`, priority: 0.8, changeFrequency: 'monthly' as const }))
+const canonicalToolPages = requestedTools.map(({ slug }) => ({
+  path: `/${slug}`,
+  priority: 0.9,
+  changeFrequency: 'monthly' as const,
+}))
 
 const longTailGuides = guides.map((guide) => ({
   path: `/guides/${guide.slug}`,
@@ -132,12 +75,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority,
       changeFrequency,
     })),
-    ...canonicalToolSlugs.map((page) => ({
-      url: `${BASE_URL}${page.path}`,
-      priority: page.priority,
-      changeFrequency: page.changeFrequency,
-    })),
-    ...canonicalAiPages.map((page) => ({
+    ...canonicalToolPages.map((page) => ({
       url: `${BASE_URL}${page.path}`,
       priority: page.priority,
       changeFrequency: page.changeFrequency,
