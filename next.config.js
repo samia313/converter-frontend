@@ -311,6 +311,17 @@ const nextConfig = {
     { source: '/ai-document-rewriter', destination: '/ai-rewrite-pdf', permanent: true },
     { source: '/academic-pdf-rewriter', destination: '/ai-rewrite-pdf', permanent: true },
 
+    // Remove extra tools outside the requested inventory by redirecting to the closest retained workflow.
+    { source: '/ai-pdf-reader', destination: '/pdf-chat', permanent: true },
+    { source: '/flatten-pdf', destination: '/edit-pdf', permanent: true },
+    { source: '/image-to-pdf', destination: '/jpg-to-pdf', permanent: true },
+    { source: '/password-protect-pdf', destination: '/protect-pdf', permanent: true },
+    { source: '/pdf-to-png', destination: '/pdf-to-jpg', permanent: true },
+    { source: '/remove-pages', destination: '/organize-pdf', permanent: true },
+    { source: '/extract-pages', destination: '/organize-pdf', permanent: true },
+    { source: '/test-compress', destination: '/compress-pdf', permanent: true },
+    { source: '/view-and-annotate', destination: '/edit-pdf', permanent: true },
+
     // Consolidate duplicate PDF summarization landing pages.
   ],
   rewrites: async () => ({ beforeFiles: [], afterFiles: [], fallback: [] }),
