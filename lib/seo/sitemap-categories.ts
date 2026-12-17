@@ -4,24 +4,71 @@ import { editorialBlogPosts } from '@/lib/content/editorial-blog-posts'
 
 export const BASE_URL = 'https://pdfilio.com'
 
-// Keep every permanently redirected guide URL out of all sitemap variants.
-export const redirectedGuideSlugs = new Set([
-  'how-to-reduce-pdf-file-size',
-  'how-to-delete-pages-from-pdf',
-  'how-to-remove-pdf-password',
-  'how-to-add-watermark-to-pdf',
-  'how-to-convert-pdf-to-word',
-  'how-to-convert-pdf-to-png',
-])
+// Tool inventory is intentionally limited to the tools requested by the site owner.
+// Synonyms such as "AI Chat PDF" and "Chat with PDF" share one canonical tool.
+export const requestedToolCatalog = {
+  ai: [
+    'pdf-chat',
+    'ai-summary',
+    'ai-translate-pdf',
+    'ai-rewrite-pdf',
+    'ai-research-assistant',
+    'ai-ocr',
+    'ai-resume-builder',
+    'ai-contract-analyzer',
+    'ai-invoice',
+    'ai-cover-letter-generator',
+    'ai-business-proposal',
+    'ai-notes-generator',
+    'ai-quiz-generator',
+    'ai-table-extraction',
+  ],
+  pdf: [
+    'pdf-metadata-editor',
+    'batch-conversion',
+    'qr-code-generator',
+    'ocr',
+    'merge-pdf',
+    'split-pdf',
+    'compress-pdf',
+    'edit-pdf',
+    'sign-pdf',
+    'watermark-pdf',
+    'rotate-pdf',
+    'unlock-pdf',
+    'protect-pdf',
+    'organize-pdf',
+    'repair-pdf',
+    'page-numbers',
+    'scan-pdf',
+    'compare-pdf',
+    'redact-pdf',
+    'crop-pdf',
+    'pdf-form',
+    'pdf-to-pdfa',
+    'pdf-to-markdown',
+  ],
+  converters: [
+    'pdf-to-word',
+    'pdf-to-powerpoint',
+    'pdf-to-excel',
+    'word-to-pdf',
+    'powerpoint-to-pdf',
+    'excel-to-pdf',
+    'pdf-to-jpg',
+    'jpg-to-pdf',
+    'html-to-pdf',
+  ],
+} as const
 
+// Every tool URL in the sitemap comes from the owner's requested inventory above.
 const corePages = ['/', '/tools', '/features', '/blog', '/ai-tools', '/comparisons', '/guides', '/use-cases', '/security', '/about', '/contact', '/pricing', '/faq', '/privacy', '/terms', '/cookies']
-const pdfTools = ['merge-pdf','split-pdf','rotate-pdf','organize-pdf','remove-pages','crop-pdf','page-numbers','compress-pdf','flatten-pdf','extract-pages','pdf-metadata-editor','batch-conversion','qr-code-generator']
-const converters = ['word-to-pdf','excel-to-pdf','powerpoint-to-pdf','jpg-to-pdf','html-to-pdf','image-to-pdf','pdf-to-word','pdf-to-excel','pdf-to-powerpoint','pdf-to-jpg','pdf-to-png']
-const securityEditing = ['protect-pdf','password-protect-pdf','unlock-pdf','sign-pdf','edit-pdf','view-and-annotate','watermark-pdf','redact-pdf']
-const ocrExtraction = ['ocr','ai-table-extraction']
-const aiTools = ['ai-document-rewriter','ai-research-writing-assistant','ai-research-assistant','ai-summary','pdf-chat','translate-pdf-online','ai-rewrite-pdf','ai-resume-builder','ai-contract-analyzer','ai-invoice','ai-cover-letter-generator','ai-business-proposal','ai-notes-generator','ai-quiz-generator','ai-academic-research-assistant','ai-dissertation-assistant','ai-document-research-assistant','ai-journal-research-assistant','ai-thesis-research-assistant','ai-research-analysis-tool','ai-study-research-assistant','ai-pdf-reader','pdf-abstract-generator']
+const pdfTools = [...requestedToolCatalog.pdf, ...requestedToolCatalog.ai]
+const converters = [...requestedToolCatalog.converters]
+const securityEditing = ['edit-pdf', 'sign-pdf', 'watermark-pdf', 'unlock-pdf', 'protect-pdf', 'redact-pdf']
+const ocrExtraction = ['ocr', 'ai-ocr', 'ai-table-extraction']
+const aiTools = [...requestedToolCatalog.ai]
 const guides = [...coreGuides, ...additionalGuides]
-  .filter((g) => !redirectedGuideSlugs.has(g.slug))
   .map((g) => ({ url: `/guides/${g.slug}` }))
 const blog = editorialBlogPosts.map((p) => ({ url: `/blog/${p.slug}`, lastModified: new Date(p.updatedAt) }))
 
