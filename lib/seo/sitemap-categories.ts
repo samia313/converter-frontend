@@ -19,7 +19,7 @@ const corePages = ['/', '/tools', '/features', '/blog', '/ai-tools', '/compariso
 
 // Only routes that currently have a real page are published in sitemaps.
 // The six missing landing pages stay out until their page + processing workflow exist.
-const notYetImplemented = new Set(['pdf-to-pdfa', 'repair-pdf', 'scan-pdf', 'compare-pdf', 'pdf-form', 'pdf-to-markdown'])
+const notYetImplemented = new Set(['pdf-to-pdfa', 'repair-pdf', 'scan-pdf', 'compare-pdf', 'pdf-form'])
 const publishedTools = requestedTools.filter((tool) => !notYetImplemented.has(tool.slug))
 const pdfTools = publishedTools.filter((tool) => tool.group === 'pdf').map((tool) => tool.slug)
 const converters = publishedTools.filter((tool) => tool.group === 'converter').map((tool) => tool.slug)
