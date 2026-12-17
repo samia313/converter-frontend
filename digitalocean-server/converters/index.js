@@ -172,6 +172,65 @@ async function pdfToExcel(inputPath, outputPath) {
     }
   })
 }
+
+async function pdfToPdfA(inputPath, outputPath) {
+  return withConversionSlot(async () => {
+    const profiles = [
+      process.env.PDFILIO_SRGB_ICC,
+      '/usr/share/color/icc/ghostscript/srgb.icc',
+      '/usr/share/color/icc/colord/sRGB.icc',
+      '/usr/share/ghostscript/iccprofiles/default_rgb.icc',
+    ].filter(Boolean)
+    const profile = profiles.find((candidate) => fs.existsSync(candidate))
+    if (!profile) {
+      const unavailable = new Error('PDF/A conversion requires an installed sRGB ICC color profile on the conversion server.')
+      unavailable.code = 'PDFA_ICC_PROFILE_UNAVAILABLE'
+      unavailable.status = 503
+      throw unavailable
+    }
+    const defPath = `${outputPath}.PDFA_def.ps`
+    const escapedProfile = profile.replace(/\\\\/g, '/').replace(/[()]/g, '\\\\const pdfToPowerPoint = (inputPath, outputPath) => libreOfficeConvert(inputPath, outputPath, 'pptx')')
+    const definition = `/ICCProfile (${escapedProfile}) def
+[/_objdef {icc_PDFA} /type /stream /OBJ pdfmark
+[{icc_PDFA} << /N 3 >> /PUT pdfmark
+[{icc_PDFA} ICCProfile (r) file /PUT pdfmark
+[/_objdef {OutputIntent_PDFA} /type /dict /OBJ pdfmark
+[{OutputIntent_PDFA} <<
+  /Type /OutputIntent
+  /S /GTS_PDFA1
+  /DestOutputProfile {icc_PDFA}
+  /OutputConditionIdentifier (sRGB)
+  /Info (sRGB)
+>> /PUT pdfmark
+[{Catalog} << /OutputIntents [ {OutputIntent_PDFA} ] >> /PUT pdfmark
+`
+    fs.writeFileSync(defPath, definition, { mode: 0o600 })
+    try {
+      await runCommand('gs', [
+        '-dPDFA=2', '-dBATCH', '-dNOPAUSE', '-dNOOUTERSAVE',
+        '-sDEVICE=pdfwrite', '-sColorConversionStrategy=RGB',
+        '-dPDFACompatibilityPolicy=1', `-sOutputFile=${outputPath}`,
+        defPath, inputPath,
+      ])
+      ensureOutput(outputPath)
+      const fd = fs.openSync(outputPath, 'r')
+      try {
+        const header = Buffer.alloc(5)
+        const read = fs.readSync(fd, header, 0, 5, 0)
+        if (read !== 5 || header.toString('ascii') !== '%PDF-') throw new Error('Ghostscript produced an invalid PDF/A output')
+      } finally { fs.closeSync(fd) }
+    } catch (error) {
+      if (error.code === 'ENOENT') {
+        const unavailable = new Error('PDF/A conversion requires Ghostscript on the conversion server.')
+        unavailable.code = 'PDFA_ENGINE_UNAVAILABLE'
+        unavailable.status = 503
+        throw unavailable
+      }
+      throw error
+    } finally { fs.rmSync(defPath, { force: true }) }
+  })
+}
+
 const pdfToPowerPoint = (inputPath, outputPath) => libreOfficeConvert(inputPath, outputPath, 'pptx')
 const powerpointToPdf = (inputPath, outputPath) => libreOfficeConvert(inputPath, outputPath, 'pdf:impress_pdf_Export')
 const htmlToPdf = (inputPath, outputPath) => libreOfficeConvert(inputPath, outputPath, 'pdf:writer_pdf_Export')
@@ -352,4 +411,4 @@ async function pdfOCR(inputPath, outputPath, language = 'eng') {
   })
 }
 
-module.exports = { pdfToWord, wordToPdf, pdfToExcel, pdfToPowerPoint, powerpointToPdf, htmlToPdf, excelToPdf, unlockPdf, pdfToJpg, pdfToPng, pdfToImages, compressPdf, pdfOCR }
+module.exports = { pdfToPdfA, pdfToWord, wordToPdf, pdfToExcel, pdfToPowerPoint, powerpointToPdf, htmlToPdf, excelToPdf, unlockPdf, pdfToJpg, pdfToPng, pdfToImages, compressPdf, pdfOCR }
