@@ -8,7 +8,7 @@ import zipfile
 from openpyxl import load_workbook
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
+from reportlab.platypus import SimpleDocTemplate, Spacer, Table, TableStyle
 
 ENGINE = os.path.join(os.path.dirname(__file__), "..", "engines", "pdf_to_xlsx.py")
 
@@ -36,7 +36,7 @@ def make_pdf(path, with_tables=True):
             ("TOPPADDING", (0, 0), (-1, -1), 8),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
         ])
-        doc.build([Table(sales, repeatRows=1, style=style), Table(inventory, repeatRows=1, style=style)])
+        doc.build([Table(sales, repeatRows=1, style=style), Spacer(1, 24), Table(inventory, repeatRows=1, style=style)])
     else:
         doc.build([])
 
