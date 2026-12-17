@@ -68,7 +68,8 @@ export async function POST(request: NextRequest) {
 
     ensurePdfJsPolyfills();
     const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    const document = await getDocument({ data: bytes, isEvalSupported: false, useSystemFonts: true }).promise;
+    const loadingTask = getDocument({ data: bytes, useSystemFonts: true });
+    const document = await loadingTask.promise;
     try {
       if (document.numPages > MAX_PAGES) {
         return NextResponse.json({ success: false, error: `PDFs are limited to ${MAX_PAGES} pages per conversion.` }, { status: 413 });
@@ -110,7 +111,7 @@ export async function POST(request: NextRequest) {
         },
       });
     } finally {
-      await document.destroy();
+      await loadingTask.destroy();
     }
   } catch (error) {
     console.error('[PDF_TO_MARKDOWN]', error);
