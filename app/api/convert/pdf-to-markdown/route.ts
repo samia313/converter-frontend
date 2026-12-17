@@ -1,6 +1,5 @@
 import { enforceRateLimit } from '@/lib/rate-limit';
 import { NextRequest, NextResponse } from 'next/server';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -10,6 +9,34 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024;
 const MAX_PAGES = 100;
 
 type TextItem = { str?: string; transform?: number[]; width?: number };
+
+function ensurePdfJsPolyfills() {
+  const globals = globalThis as Record<string, unknown>;
+  if (typeof globals.DOMMatrix === 'undefined') {
+    globals.DOMMatrix = class DOMMatrixPolyfill {
+      a = 1; b = 0; c = 0; d = 1; e = 0; f = 0;
+      m11 = 1; m12 = 0; m21 = 0; m22 = 1; m41 = 0; m42 = 0;
+      is2D = true; isIdentity = true;
+      multiplySelf() { return this; }
+      preMultiplySelf() { return this; }
+      translateSelf() { return this; }
+      scaleSelf() { return this; }
+      rotateSelf() { return this; }
+      invertSelf() { return this; }
+      multiply() { return new DOMMatrixPolyfill(); }
+      translate() { return new DOMMatrixPolyfill(); }
+      scale() { return new DOMMatrixPolyfill(); }
+      inverse() { return new DOMMatrixPolyfill(); }
+      transformPoint(point?: { x?: number; y?: number }) { return { x: point?.x ?? 0, y: point?.y ?? 0, z: 0, w: 1 }; }
+    };
+  }
+  if (typeof globals.Path2D === 'undefined') globals.Path2D = class Path2DPolyfill {};
+  if (typeof globals.ImageData === 'undefined') {
+    globals.ImageData = class ImageDataPolyfill {
+      constructor(public data: Uint8ClampedArray, public width: number, public height: number) {}
+    };
+  }
+}
 
 function toMarkdownLine(items: TextItem[]) {
   return items
@@ -39,6 +66,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'The uploaded file is not a valid PDF.' }, { status: 400 });
     }
 
+    ensurePdfJsPolyfills();
+    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
     const document = await getDocument({ data: bytes, isEvalSupported: false, useSystemFonts: true }).promise;
     try {
       if (document.numPages > MAX_PAGES) {
