@@ -117,7 +117,18 @@ cd ~/pdf-conversion-api
 ```bash
 cd ~/pdf-conversion-api
 npm install
+
+# Create an isolated Python environment for PDF conversion engines
+sudo apt install -y python3-venv python3-pip
+python3 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r engines/requirements.txt
+
+# Verify required modules and the PyMuPDF table API
+.venv/bin/python -c "import fitz, openpyxl; assert hasattr(fitz.Page, 'find_tables'); print('PDF-to-Excel dependencies OK')"
 ```
+
+The conversion worker automatically uses `digitalocean-server/.venv/bin/python` when present. You can override this with the `PDFILIO_PYTHON` environment variable.
 
 ### 4.3 Configure Environment Variables
 ```bash
