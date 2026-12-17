@@ -139,7 +139,37 @@ async function pdfToWord(inputPath, outputPath) {
   })
 }
 const wordToPdf = (inputPath, outputPath) => libreOfficeConvert(inputPath, outputPath, 'pdf:writer_pdf_Export')
-const pdfToExcel = (inputPath, outputPath) => libreOfficeConvert(inputPath, outputPath, 'xlsx')
+async function pdfToExcel(inputPath, outputPath) {
+  return withConversionSlot(async () => {
+    const pythonScript = path.join(__dirname, '..', 'engines', 'pdf_to_xlsx.py')
+    try {
+      await runCommand('python3', [pythonScript, inputPath, outputPath])
+      ensureOutput(outputPath)
+      const fd = fs.openSync(outputPath, 'r')
+      try {
+        const header = Buffer.alloc(4)
+        const read = fs.readSync(fd, header, 0, 4, 0)
+        if (read !== 4 || header.toString('hex') !== '504b0304') {
+          const error = new Error('PDF to Excel produced an invalid XLSX workbook')
+          error.code = 'INVALID_XLSX_OUTPUT'
+          throw error
+        }
+      } finally { fs.closeSync(fd) }
+    } catch (error) {
+      if (error.code === 'ENOENT') {
+        const unavailable = new Error('PDF to Excel requires Python, PyMuPDF and openpyxl on the conversion server.')
+        unavailable.code = 'PDF_TO_EXCEL_ENGINE_UNAVAILABLE'
+        unavailable.status = 503
+        throw unavailable
+      }
+      if (error.code === 'INVALID_XLSX_OUTPUT') throw error
+      const failed = new Error(error.message || 'Could not extract tables from this PDF. Scanned PDFs may need OCR first.')
+      failed.code = 'PDF_TO_EXCEL_EXTRACTION_FAILED'
+      failed.status = 422
+      throw failed
+    }
+  })
+}
 const pdfToPowerPoint = (inputPath, outputPath) => libreOfficeConvert(inputPath, outputPath, 'pptx')
 const powerpointToPdf = (inputPath, outputPath) => libreOfficeConvert(inputPath, outputPath, 'pdf:impress_pdf_Export')
 const htmlToPdf = (inputPath, outputPath) => libreOfficeConvert(inputPath, outputPath, 'pdf:writer_pdf_Export')
