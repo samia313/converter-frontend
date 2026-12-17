@@ -18,7 +18,7 @@ apt update && apt upgrade -y
 
 # Install dependencies
 echo "[2/5] Installing dependencies..."
-apt install -y curl git nodejs npm
+apt install -y curl git nodejs npm python3 python3-venv python3-pip
 apt install -y libreoffice imagemagick ghostscript tesseract-ocr ffmpeg poppler-utils
 
 # Create converter user
@@ -37,6 +37,13 @@ cd ~/pdf-conversion-api
 
 # Install npm dependencies
 npm install
+
+# Install isolated Python dependencies used by conversion engines
+if [ -f engines/requirements.txt ]; then
+  python3 -m venv .venv
+  .venv/bin/python -m pip install --upgrade pip
+  .venv/bin/python -m pip install -r engines/requirements.txt
+fi
 
 echo "✓ Application setup complete"
 EOF
