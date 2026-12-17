@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
         const content = await page.getTextContent();
         const lines: Array<{ y: number; items: TextItem[] }> = [];
         for (const raw of content.items) {
-          if (!('str' in raw) || !raw.str?.trim()) continue;
+          if (!('str' in raw) || typeof (raw as TextItem).str !== 'string' || !(raw as TextItem).str?.trim()) continue;
           const item = raw as TextItem;
           const y = Math.round((item.transform?.[5] ?? 0) * 2) / 2;
           let line = lines.find((candidate) => Math.abs(candidate.y - y) <= 2);
