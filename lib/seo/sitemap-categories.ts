@@ -5,6 +5,16 @@ import { requestedTools } from '@/lib/seo/requested-tool-catalog'
 
 export const BASE_URL = 'https://pdfilio.com'
 
+// Keep permanently redirected guide URLs out of all sitemap variants.
+export const redirectedGuideSlugs = new Set([
+  'how-to-reduce-pdf-file-size',
+  'how-to-delete-pages-from-pdf',
+  'how-to-remove-pdf-password',
+  'how-to-add-watermark-to-pdf',
+  'how-to-convert-pdf-to-word',
+  'how-to-convert-pdf-to-png',
+])
+
 const corePages = ['/', '/tools', '/features', '/blog', '/ai-tools', '/comparisons', '/guides', '/use-cases', '/security', '/about', '/contact', '/pricing', '/faq', '/privacy', '/terms', '/cookies']
 
 // Only routes that currently have a real page are published in sitemaps.
@@ -16,7 +26,7 @@ const converters = publishedTools.filter((tool) => tool.group === 'converter').m
 const securityEditing = ['edit-pdf', 'sign-pdf', 'watermark-pdf', 'unlock-pdf', 'protect-pdf', 'redact-pdf']
 const ocrExtraction = ['ocr', 'ai-ocr', 'ai-table-extraction']
 const aiTools = publishedTools.filter((tool) => tool.group === 'ai').map((tool) => tool.slug)
-const guides = [...coreGuides, ...additionalGuides].map((g) => ({ url: `/guides/${g.slug}` }))
+const guides = [...coreGuides, ...additionalGuides].filter((g) => !redirectedGuideSlugs.has(g.slug)).map((g) => ({ url: `/guides/${g.slug}` }))
 const blog = editorialBlogPosts.map((p) => ({ url: `/blog/${p.slug}`, lastModified: new Date(p.updatedAt) }))
 
 export const sitemapGroups = { core: corePages, 'pdf-tools': pdfTools, converters, 'security-editing': securityEditing, 'ocr-extraction': ocrExtraction, 'ai-tools': aiTools, guides, blog }
