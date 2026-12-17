@@ -142,8 +142,10 @@ const wordToPdf = (inputPath, outputPath) => libreOfficeConvert(inputPath, outpu
 async function pdfToExcel(inputPath, outputPath) {
   return withConversionSlot(async () => {
     const pythonScript = path.join(__dirname, '..', 'engines', 'pdf_to_xlsx.py')
+    const venvPython = path.join(__dirname, '..', '.venv', 'bin', 'python')
+    const pythonCommand = process.env.PDFILIO_PYTHON || (fs.existsSync(venvPython) ? venvPython : 'python3')
     try {
-      await runCommand('python3', [pythonScript, inputPath, outputPath])
+      await runCommand(pythonCommand, [pythonScript, inputPath, outputPath])
       ensureOutput(outputPath)
       const fd = fs.openSync(outputPath, 'r')
       try {
