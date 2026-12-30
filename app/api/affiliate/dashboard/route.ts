@@ -18,11 +18,11 @@ export async function GET() {
       db.select({ count: sql<number>`count(*)::int` }).from(affiliateClicks).where(eq(affiliateClicks.affiliateId, profile.id)),
       db.select({ count: sql<number>`count(*)::int` }).from(affiliateReferrals).where(eq(affiliateReferrals.affiliateId, profile.id)),
       db.select({
-        total: sql<number>`coalesce(sum(case when status <> 'reversed' then commission_amount_cents else 0 end), 0)::int`,
-        pending: sql<number>`coalesce(sum(case when status = 'pending' then commission_amount_cents else 0 end), 0)::int`,
-        approved: sql<number>`coalesce(sum(case when status = 'approved' then commission_amount_cents else 0 end), 0)::int`,
+        total: sql<number>`coalesce(sum(case when status <> 'reversed' then "commissionAmountCents" else 0 end), 0)::int`,
+        pending: sql<number>`coalesce(sum(case when status = 'pending' then "commissionAmountCents" else 0 end), 0)::int`,
+        approved: sql<number>`coalesce(sum(case when status = 'approved' then "commissionAmountCents" else 0 end), 0)::int`,
       }).from(affiliateCommissions).where(eq(affiliateCommissions.affiliateId, profile.id)),
-      db.select({ reserved: sql<number>`coalesce(sum(amount_cents), 0)::int` }).from(affiliatePayoutRequests).where(and(
+      db.select({ reserved: sql<number>`coalesce(sum("amountCents"), 0)::int` }).from(affiliatePayoutRequests).where(and(
         eq(affiliatePayoutRequests.affiliateId, profile.id),
         sql`status in ('requested', 'processing', 'paid')`
       )),
