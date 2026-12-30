@@ -4,7 +4,7 @@ import { sitemapGroups } from '@/lib/seo/sitemap-categories'
 
 export const metadata: Metadata = {
   title: 'Sitemap - PDFilio',
-  description: 'Browse PDFilio PDF tools, converters, AI PDF tools, guides, and articles in one complete HTML sitemap.',
+  description: 'Browse PDFilio PDF tools, converters, AI PDF tools, and guides in one complete HTML sitemap.',
   alternates: {
     canonical: 'https://pdfilio.com/sitemap-page',
   },
@@ -20,7 +20,6 @@ const sections: { title: string; entries: SitemapEntry[] }[] = [
   { title: 'OCR & Extraction', entries: sitemapGroups['ocr-extraction'] },
   { title: 'AI PDF Tools', entries: sitemapGroups['ai-tools'] },
   { title: 'Guides', entries: sitemapGroups.guides },
-  { title: 'Blog Articles', entries: sitemapGroups.blog },
 ]
 
 function entryPath(entry: SitemapEntry) {
@@ -48,7 +47,7 @@ export default function SitemapPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">PDFilio Sitemap</h1>
           <p className="text-lg text-gray-600">
-            Browse PDF tools, file converters, AI tools, guides, and articles.
+            Browse PDF tools, file converters, AI tools, and guides.
           </p>
         </div>
       </header>

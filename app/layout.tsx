@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: { default: SITE_TITLE, template: '%s | PDFilio' },
   description: SITE_DESCRIPTION,
   applicationName: 'PDFilio',
-  icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }], apple: '/apple-icon.png' },
+  icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }, { url: '/icon.svg', type: 'image/svg+xml' }], shortcut: '/favicon.svg', apple: '/icon.svg' },
   referrer: 'strict-origin-when-cross-origin',
   formatDetection: { email: false, telephone: false },
   authors: [{ name: 'PDFilio Team', url: SITE_URL }],
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'light',
-  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ffffff' }],
+  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#102A43' }],
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

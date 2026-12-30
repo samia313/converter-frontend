@@ -1,12 +1,12 @@
-import { NextResponse } from 'next/server'
-import { sitemapXml } from '@/lib/seo/sitemap-categories'
+import { NextResponse } from 'next/server';
 
-export async function GET() {
-  return new NextResponse(sitemapXml('blog'), {
-    status: 200,
+export function GET() {
+  return new NextResponse('Gone', {
+    status: 410,
     headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'Content-Type': 'text/plain; charset=utf-8',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'Cache-Control': 'public, max-age=3600',
     },
-  })
+  });
 }
