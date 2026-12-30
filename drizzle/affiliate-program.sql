@@ -58,3 +58,6 @@ CREATE TABLE IF NOT EXISTS affiliate_payout_requests (
   "requestedAt" timestamp NOT NULL DEFAULT now(),
   "processedAt" timestamp
 );
+
+-- Cumulative refunded amount from Stripe; supports idempotent partial-refund recalculation.
+ALTER TABLE affiliate_commissions ADD COLUMN IF NOT EXISTS "refundedAmountCents" integer NOT NULL DEFAULT 0;
