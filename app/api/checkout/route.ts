@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
       customer: customerId,
       client_reference_id: authSession.user.id,
       line_items: [{ price: PRICE_IDS[plan], quantity: 1 }],
-      success_url: 'https://pdfilio.com/dashboard?checkout=success&session_id={CHECKOUT_SESSION_ID}',
+      success_url: 'https://pdfilio.com/checkout/success?session_id={CHECKOUT_SESSION_ID}',
       cancel_url: 'https://pdfilio.com/pricing?checkout=cancelled',
       billing_address_collection: 'auto',
       phone_number_collection: { enabled: false },
