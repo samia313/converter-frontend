@@ -10,7 +10,7 @@ export const corePages = [
   '/sign-pdf', '/rotate-pdf', '/extract-images-from-pdf', '/watermark-pdf',
   '/pdf-to-image', '/image-to-pdf', '/add-page-numbers', '/delete-pdf-pages',
   '/pdf-compressor', '/pricing', '/premium', '/about', '/contact', '/faq',
-  '/terms', '/privacy', '/blog', '/guides', '/resources',
+  '/terms', '/privacy', '/guides', '/resources',
 ]
 
 /** Only verified feature landing pages. */
@@ -35,7 +35,7 @@ export function getAllToolUrls(): string[] { return [] }
 
 export function getAllUrls(): string[] {
   return Array.from(new Set([
-    ...corePages, ...getAllFeatureUrls(), ...getAllBlogUrls(),
+    ...corePages, ...getAllFeatureUrls(),
     ...getAllGuideUrls(), ...getAllComparisonUrls(), ...getAllUseCaseUrls(),
   ])).sort()
 }

@@ -8,7 +8,6 @@ const staticPages = [
   { path: '/tools', priority: 0.9, changefreq: 'daily' },
   { path: '/features', priority: 0.9, changefreq: 'weekly' },
   { path: '/pricing', priority: 0.9, changefreq: 'weekly' },
-  { path: '/blog', priority: 0.85, changefreq: 'daily' },
   { path: '/guides', priority: 0.8, changefreq: 'weekly' },
   { path: '/vs', priority: 0.8, changefreq: 'weekly' },
   { path: '/use-cases', priority: 0.8, changefreq: 'weekly' },
