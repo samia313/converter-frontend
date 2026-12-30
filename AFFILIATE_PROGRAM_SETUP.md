@@ -5,7 +5,7 @@
 - Authenticated affiliate applications with pending/approved/rejected/suspended states.
 - Unique referral links at `/r/{referralCode}`, 30-day first-party attribution cookie, click logging, and signup attribution.
 - USD commission ledger generated from successful Stripe subscription invoice payments.
-- Idempotent invoice crediting (unique Stripe invoice ID) and charge-refund reversal.
+- Idempotent invoice crediting (unique Stripe invoice ID), cumulative partial-refund recalculation, and full-refund reversal.
 - Affiliate dashboard, commission review, minimum $25 payout request, and admin payout review.
 - Admin access is restricted to exact email addresses in `AFFILIATE_ADMIN_EMAILS`.
 
@@ -26,7 +26,7 @@
 - Enterprise: 30% (3000 basis points)
 - Commission base: successful paid invoice amount in USD.
 - New commissions enter `pending`; an admin must approve them before they count toward payout.
-- A Stripe refund reverses the commission associated with that invoice.
+- Partial refunds proportionally recalculate the commission from the remaining sale amount; full refunds reverse it. Stripe cumulative refund totals make repeated webhook delivery safe. If a payout was already made before a partial refund, an administrator must reconcile it manually.
 - Minimum payout request: USD $25.
 - Payout requests are manual and must be paid outside the application by an administrator. Mark a request paid only after the transfer is actually completed.
 
