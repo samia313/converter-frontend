@@ -94,11 +94,11 @@ export async function POST(req: NextRequest) {
         business: { enabled: true, optional: true },
       },
       saved_payment_method_options: { payment_method_save: 'enabled' },
+      integration_identifier: 'hosted_web_0001',
+      origin_context: 'web',
       metadata: {
         userId: authSession.user.id,
         plan,
-        integration_identifier: 'hosted_web_0001',
-        origin_context: 'web',
       },
       subscription_data: {
         metadata: { userId: authSession.user.id, plan },
