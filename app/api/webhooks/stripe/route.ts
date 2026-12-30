@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
 
         if (subs.length > 0) {
           const priceId = stripeSubscription.items.data[0]?.price.id;
-          const plan = stripeSubscription.metadata?.plan || PLAN_BY_PRICE_ID[priceId] || 'starter';
+          const plan = stripeSubscription.metadata?.plan || (priceId ? PLAN_BY_PRICE_ID[priceId] : undefined) || 'starter';
           const sub = stripeSubscription as any;
           await db
             .update(subscription)
