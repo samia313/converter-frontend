@@ -100,7 +100,7 @@ export default function PricingPlans() {
         ))}
       </div>
       {message && <p role="status" aria-live="polite" className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{message}</p>}
-      <p className="mt-6 text-sm leading-6 text-gray-500">All prices are in USD and billed monthly. Taxes, if applicable, are shown by Stripe Checkout before payment. Paid access is activated after Stripe confirms the subscription. You can manage or cancel a subscription from your PDFilio account.</p>
+      <p className="mt-6 text-sm leading-6 text-gray-500">All prices are in USD and billed monthly. Tax handling depends on applicable laws and the tax settings configured for your Stripe account. Paid access is activated after Stripe confirms the subscription. You can manage or cancel a subscription from your PDFilio account.</p>
     </div>
   )
 }
