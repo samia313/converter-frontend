@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     if (existing[0]) return NextResponse.json({ profile: existing[0] })
     const profile = await db.insert(affiliateProfiles).values({
       userId: session.user.id, referralCode: makeReferralCode(), displayName,
-      website: website || null, promotionMethod, payoutEmail, payoutMethod: 'paypal',
+      website: website || null, promotionMethod, payoutEmail, payoutMethod: 'manual',
     }).returning()
     return NextResponse.json({ profile: profile[0] }, { status: 201 })
   } catch (error) {
