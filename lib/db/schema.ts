@@ -219,7 +219,7 @@ export const affiliateProfiles = pgTable('affiliate_profiles', {
   website: text('website'),
   promotionMethod: text('promotionMethod'),
   payoutEmail: text('payoutEmail'),
-  payoutMethod: text('payoutMethod').notNull().default('paypal'),
+  payoutMethod: text('payoutMethod').notNull().default('manual'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
 })
