@@ -131,7 +131,7 @@ export default function Navbar({ onSelectTool = () => {} }: NavbarProps) {
             <Image src="/pdfilio-logo.svg" alt="PDFilio" width={138} height={36} priority className="h-8 w-auto" />
           </Link>
 
-          <div className="hidden min-w-0 flex-1 items-center justify-center gap-1 2xl:flex">
+          <div className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 xl:flex">
             {Object.entries(categories).map(([key, category]) => (
               <div key={key} className="relative">
                 <button
@@ -139,7 +139,7 @@ export default function Navbar({ onSelectTool = () => {} }: NavbarProps) {
                   aria-expanded={openMenu === key}
                   onClick={() => setOpenMenu(openMenu === key ? null : key)}
                   onMouseEnter={() => setOpenMenu(key)}
-                  className="flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#102A43]"
+                  className="flex items-center gap-1 whitespace-nowrap rounded-lg px-1 py-2 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#102A43]"
                 >
                   {category.label}
                   <ChevronDown className={`h-4 w-4 transition-transform ${openMenu === key ? 'rotate-180' : ''}`} />
@@ -159,12 +159,12 @@ export default function Navbar({ onSelectTool = () => {} }: NavbarProps) {
                 )}
               </div>
             ))}
-            {navLinks.map((item) => (
+            {navLinks.filter((item) => ['/pricing', '/faq', '/about'].includes(item.href)).map((item) => (
               <Link key={item.href} href={item.href} className="whitespace-nowrap rounded-lg px-2.5 py-2.5 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#102A43]">{item.label}</Link>
             ))}
           </div>
 
-          <div className="hidden shrink-0 items-center gap-2 2xl:flex">
+          <div className="hidden shrink-0 items-center gap-1 xl:flex">
             {!isPending && session ? (
               <>
                 <Link href="/dashboard" className="whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Dashboard</Link>
@@ -176,7 +176,7 @@ export default function Navbar({ onSelectTool = () => {} }: NavbarProps) {
             <Link href="/pricing" className="whitespace-nowrap rounded-lg bg-[#102A43] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#243F57] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#102A43] focus-visible:ring-offset-2">Get Premium</Link>
           </div>
 
-          <button type="button" aria-label={mobileOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#102A43] 2xl:hidden">
+          <button type="button" aria-label={mobileOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#102A43] xl:hidden">
             {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
