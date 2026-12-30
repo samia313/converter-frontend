@@ -3,6 +3,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* PDFilio brand system: document red + deep navy */
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: var(--font-geist-sans), 'Geist Fallback';
@@ -49,120 +50,84 @@
 
 :root {
   color-scheme: light;
+  --pdfilio-red: #E3342F;
+  --pdfilio-red-dark: #C81E35;
+  --pdfilio-navy: #102A43;
+  --pdfilio-navy-soft: #243B53;
   --background: #ffffff;
-  --foreground: #0f172a;
-  --card: #f0f9ff;
-  --card-foreground: #0f172a;
+  --foreground: #102A43;
+  --card: #ffffff;
+  --card-foreground: #102A43;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0369a1;
+  --popover-foreground: #102A43;
+  --primary: #E3342F;
   --primary-foreground: #ffffff;
-  --secondary: #e0f2fe;
-  --secondary-foreground: #0f172a;
-  --muted: #cbd5e1;
-  --muted-foreground: #475569;
-  --accent: #0ea5e9;
-  --accent-foreground: #ffffff;
-  --destructive: #ef4444;
-  --border: #e2e8f0;
-  --input: #f1f5f9;
-  --ring: #0369a1;
-  --chart-1: #0369a1;
-  --chart-2: #0ea5e9;
-  --chart-3: #38bdf8;
-  --chart-4: #7dd3fc;
-  --chart-5: #bae6fd;
-  --radius: 0.625rem;
-  --sidebar: #f8fafc;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #0369a1;
+  --secondary: #FFF1F0;
+  --secondary-foreground: #102A43;
+  --muted: #F1F5F9;
+  --muted-foreground: #526477;
+  --accent: #FDE8E7;
+  --accent-foreground: #102A43;
+  --destructive: #C81E35;
+  --border: #E2E8F0;
+  --input: #F8FAFC;
+  --ring: #E3342F;
+  --chart-1: #E3342F;
+  --chart-2: #102A43;
+  --chart-3: #F04438;
+  --chart-4: #647B91;
+  --chart-5: #F9B8B5;
+  --radius: 0.75rem;
+  --sidebar: #F8FAFC;
+  --sidebar-foreground: #102A43;
+  --sidebar-primary: #E3342F;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #0ea5e9;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #0369a1;
+  --sidebar-accent: #FFF1F0;
+  --sidebar-accent-foreground: #102A43;
+  --sidebar-border: #E2E8F0;
+  --sidebar-ring: #E3342F;
 }
 
 .dark {
   color-scheme: light;
   --background: #ffffff;
-  --foreground: #0f172a;
-  --card: #f0f9ff;
-  --card-foreground: #0f172a;
+  --foreground: #102A43;
+  --card: #ffffff;
+  --card-foreground: #102A43;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0369a1;
+  --popover-foreground: #102A43;
+  --primary: #E3342F;
   --primary-foreground: #ffffff;
-  --secondary: #e0f2fe;
-  --secondary-foreground: #0f172a;
-  --muted: #cbd5e1;
-  --muted-foreground: #475569;
-  --accent: #0ea5e9;
-  --accent-foreground: #ffffff;
-  --destructive: #ef4444;
-  --border: #e2e8f0;
-  --input: #f1f5f9;
-  --ring: #0369a1;
-  --chart-1: #0369a1;
-  --chart-2: #0ea5e9;
-  --chart-3: #38bdf8;
-  --chart-4: #7dd3fc;
-  --chart-5: #bae6fd;
-  --sidebar: #f8fafc;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #0369a1;
+  --secondary: #FFF1F0;
+  --secondary-foreground: #102A43;
+  --muted: #F1F5F9;
+  --muted-foreground: #526477;
+  --accent: #FDE8E7;
+  --accent-foreground: #102A43;
+  --destructive: #C81E35;
+  --border: #E2E8F0;
+  --input: #F8FAFC;
+  --ring: #E3342F;
+  --chart-1: #E3342F;
+  --chart-2: #102A43;
+  --chart-3: #F04438;
+  --chart-4: #647B91;
+  --chart-5: #F9B8B5;
+  --sidebar: #F8FAFC;
+  --sidebar-foreground: #102A43;
+  --sidebar-primary: #E3342F;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #0ea5e9;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #0369a1;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    color-scheme: dark;
-    --background: #0f172a;
-    --foreground: #f1f5f9;
-    --card: #1e293b;
-    --card-foreground: #f1f5f9;
-    --popover: #1e293b;
-    --popover-foreground: #f1f5f9;
-    --primary: #0ea5e9;
-    --primary-foreground: #0f172a;
-    --secondary: #1e293b;
-    --secondary-foreground: #f1f5f9;
-    --muted: #475569;
-    --muted-foreground: #cbd5e1;
-    --accent: #38bdf8;
-    --accent-foreground: #0f172a;
-    --destructive: #ef4444;
-    --border: #334155;
-    --input: #1e293b;
-    --ring: #0ea5e9;
-    --chart-1: #0ea5e9;
-    --chart-2: #38bdf8;
-    --chart-3: #7dd3fc;
-    --chart-4: #bae6fd;
-    --chart-5: #e0f2fe;
-    --sidebar: #1e293b;
-    --sidebar-foreground: #f1f5f9;
-    --sidebar-primary: #0ea5e9;
-    --sidebar-primary-foreground: #0f172a;
-    --sidebar-accent: #38bdf8;
-    --sidebar-accent-foreground: #0f172a;
-    --sidebar-border: #334155;
-    --sidebar-ring: #0ea5e9;
-  }
+  --sidebar-accent: #FFF1F0;
+  --sidebar-accent-foreground: #102A43;
+  --sidebar-border: #E2E8F0;
+  --sidebar-ring: #E3342F;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
+  * { @apply border-border outline-ring/50; }
+  html { @apply font-sans; scroll-behavior: smooth; }
+  body { @apply bg-background text-foreground; }
+  ::selection { background: #FDE8E7; color: #102A43; }
+  a { transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease; }
+  :focus-visible { outline: 2px solid var(--pdfilio-red); outline-offset: 3px; }
 }
