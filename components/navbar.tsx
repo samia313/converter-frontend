@@ -61,6 +61,7 @@ const categories: Record<string, Category> = {
       { id: 'pdf-to-excel', label: 'PDF to Excel', description: 'Extract PDF data into spreadsheets', icon: Grid3X3 },
       { id: 'pdf-to-ppt', label: 'PDF to PowerPoint', description: 'Convert PDFs to presentations', icon: BookOpen },
       { id: 'pdf-to-jpg', label: 'PDF to JPG', description: 'Convert PDF pages to images', icon: Mail },
+      { id: 'pdf-to-png', label: 'PDF to PNG', description: 'Convert PDF pages to PNG images', icon: FileUp },
     ],
   },
   edit: {
