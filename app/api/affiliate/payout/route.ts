@@ -42,6 +42,13 @@ export async function POST() {
     })
     return NextResponse.json({ payout }, { status: 201 })
   } catch (error) {
+    const message = error instanceof Error ? error.message : ''
+    if (message === 'Affiliate account is not approved.') {
+      return NextResponse.json({ error: message }, { status: 403 })
+    }
+    if (message === 'At least $25 in approved, unpaid commissions is required.') {
+      return NextResponse.json({ error: message }, { status: 400 })
+    }
     console.error('Affiliate payout request failed:', error)
     return NextResponse.json({ error: 'Unable to submit payout request.' }, { status: 500 })
   }
