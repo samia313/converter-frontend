@@ -254,6 +254,7 @@ export const affiliateCommissions = pgTable('affiliate_commissions', {
   rateBps: integer('rateBps').notNull(),
   saleAmountCents: integer('saleAmountCents').notNull(),
   commissionAmountCents: integer('commissionAmountCents').notNull(),
+  refundedAmountCents: integer('refundedAmountCents').notNull().default(0),
   currency: varchar('currency', { length: 3 }).notNull().default('usd'),
   status: text('status').notNull().default('pending'), // pending, approved, paid, reversed
   createdAt: timestamp('createdAt').notNull().defaultNow(),
