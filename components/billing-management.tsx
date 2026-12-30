@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 
 type BillingState = {
   plan: string
@@ -67,6 +68,7 @@ export default function BillingManagement() {
           {loading ? 'Opening…' : 'Manage billing'}
         </button>
       </div>
+      {!billing?.entitled && <div className="mt-4"><Link href="/pricing" className="inline-flex rounded-lg border border-[#102A43] px-4 py-2 text-sm font-semibold text-[#102A43] hover:bg-slate-50">View paid plans</Link></div>}
       {message && <p role="status" className="mt-3 text-sm text-amber-700">{message}</p>}
     </section>
   )
