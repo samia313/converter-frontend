@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS affiliate_profiles (
   website text,
   "promotionMethod" text,
   "payoutEmail" text,
-  "payoutMethod" text NOT NULL DEFAULT 'paypal',
+  "payoutMethod" text NOT NULL DEFAULT 'manual',
   "createdAt" timestamp NOT NULL DEFAULT now(),
   "updatedAt" timestamp NOT NULL DEFAULT now()
 );
