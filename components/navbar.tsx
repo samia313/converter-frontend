@@ -74,7 +74,6 @@ const categories: Record<string, Category> = {
       { id: 'protect', label: 'Protect PDF', description: 'Password-protect a PDF document', icon: Lock },
       { id: 'unlock', label: 'Unlock PDF', description: 'Unlock a PDF you are authorized to access', icon: Lock },
       { id: 'sign', label: 'Sign PDF', description: 'Add a signature to your PDF', icon: BookOpen },
-      { id: 'pdf-repair', label: 'Repair PDF', description: 'Try to repair a damaged PDF', icon: Wrench },
     ],
   },
   ai: {
@@ -86,9 +85,6 @@ const categories: Record<string, Category> = {
       { id: 'rewrite', label: 'AI Rewrite', description: 'Rewrite and improve document text', icon: BookOpen },
       { id: 'research-assistant', label: 'AI Research Assistant', description: 'Extract insights from documents', icon: Grid3X3 },
       { id: 'ocr', label: 'AI OCR', description: 'Extract text from scanned documents', icon: FileUp },
-      { id: 'resume-builder', label: 'AI Resume Builder', description: 'Create a professional resume', icon: FileUp },
-      { id: 'contract-analyzer', label: 'AI Contract Analyzer', description: 'Review and understand contract content', icon: Lock },
-      { id: 'invoice', label: 'AI Invoice', description: 'Create invoices with AI assistance', icon: FileUp },
     ],
   },
 };
