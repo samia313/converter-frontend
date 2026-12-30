@@ -50,42 +50,40 @@
 
 :root {
   color-scheme: light;
-  --pdfilio-red: #E3342F;
-  --pdfilio-red-dark: #C81E35;
-  --pdfilio-navy: #102A43;
-  --pdfilio-navy-soft: #243B53;
+  --pdfilio-brand: #102A43;
+  --pdfilio-brand-rgb: 16 42 67;
   --background: #ffffff;
   --foreground: #102A43;
   --card: #ffffff;
   --card-foreground: #102A43;
   --popover: #ffffff;
   --popover-foreground: #102A43;
-  --primary: #E3342F;
+  --primary: #102A43;
   --primary-foreground: #ffffff;
-  --secondary: #FFF1F0;
+  --secondary: #EAF0F5;
   --secondary-foreground: #102A43;
   --muted: #F1F5F9;
   --muted-foreground: #526477;
-  --accent: #FDE8E7;
+  --accent: #EAF0F5;
   --accent-foreground: #102A43;
-  --destructive: #C81E35;
-  --border: #E2E8F0;
+  --destructive: #102A43;
+  --border: #D7E0E8;
   --input: #F8FAFC;
-  --ring: #E3342F;
-  --chart-1: #E3342F;
-  --chart-2: #102A43;
-  --chart-3: #F04438;
-  --chart-4: #647B91;
-  --chart-5: #F9B8B5;
+  --ring: #102A43;
+  --chart-1: #102A43;
+  --chart-2: #294A67;
+  --chart-3: #496985;
+  --chart-4: #7890A5;
+  --chart-5: #AABBC9;
   --radius: 0.75rem;
   --sidebar: #F8FAFC;
   --sidebar-foreground: #102A43;
-  --sidebar-primary: #E3342F;
+  --sidebar-primary: #102A43;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #FFF1F0;
+  --sidebar-accent: #EAF0F5;
   --sidebar-accent-foreground: #102A43;
-  --sidebar-border: #E2E8F0;
-  --sidebar-ring: #E3342F;
+  --sidebar-border: #D7E0E8;
+  --sidebar-ring: #102A43;
 }
 
 .dark {
@@ -96,38 +94,68 @@
   --card-foreground: #102A43;
   --popover: #ffffff;
   --popover-foreground: #102A43;
-  --primary: #E3342F;
+  --primary: #102A43;
   --primary-foreground: #ffffff;
-  --secondary: #FFF1F0;
+  --secondary: #EAF0F5;
   --secondary-foreground: #102A43;
   --muted: #F1F5F9;
   --muted-foreground: #526477;
-  --accent: #FDE8E7;
+  --accent: #EAF0F5;
   --accent-foreground: #102A43;
-  --destructive: #C81E35;
-  --border: #E2E8F0;
+  --destructive: #102A43;
+  --border: #D7E0E8;
   --input: #F8FAFC;
-  --ring: #E3342F;
-  --chart-1: #E3342F;
-  --chart-2: #102A43;
-  --chart-3: #F04438;
-  --chart-4: #647B91;
-  --chart-5: #F9B8B5;
+  --ring: #102A43;
+  --chart-1: #102A43;
+  --chart-2: #294A67;
+  --chart-3: #496985;
+  --chart-4: #7890A5;
+  --chart-5: #AABBC9;
   --sidebar: #F8FAFC;
   --sidebar-foreground: #102A43;
-  --sidebar-primary: #E3342F;
+  --sidebar-primary: #102A43;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #FFF1F0;
+  --sidebar-accent: #EAF0F5;
   --sidebar-accent-foreground: #102A43;
-  --sidebar-border: #E2E8F0;
-  --sidebar-ring: #E3342F;
+  --sidebar-border: #D7E0E8;
+  --sidebar-ring: #102A43;
+}
+
+/* Brand enforcement for legacy pages using hard-coded Tailwind palette utilities. */
+@layer utilities {
+  [class*="text-red-"], [class*="text-rose-"], [class*="text-pink-"],
+  [class*="text-orange-"], [class*="text-amber-"], [class*="text-yellow-"],
+  [class*="text-green-"], [class*="text-emerald-"], [class*="text-teal-"],
+  [class*="text-cyan-"], [class*="text-sky-"], [class*="text-blue-"],
+  [class*="text-indigo-"], [class*="text-violet-"], [class*="text-purple-"],
+  [class*="text-fuchsia-"] { color: #102A43 !important; }
+
+  [class*="border-red-"], [class*="border-rose-"], [class*="border-pink-"],
+  [class*="border-orange-"], [class*="border-amber-"], [class*="border-yellow-"],
+  [class*="border-green-"], [class*="border-emerald-"], [class*="border-teal-"],
+  [class*="border-cyan-"], [class*="border-sky-"], [class*="border-blue-"],
+  [class*="border-indigo-"], [class*="border-violet-"], [class*="border-purple-"],
+  [class*="border-fuchsia-"] { border-color: #102A43 !important; }
+
+  [class~="bg-red-600"], [class~="bg-red-700"], [class~="bg-rose-600"], [class~="bg-pink-600"],
+  [class~="bg-orange-600"], [class~="bg-amber-600"], [class~="bg-green-600"], [class~="bg-emerald-600"],
+  [class~="bg-teal-600"], [class~="bg-cyan-600"], [class~="bg-sky-600"], [class~="bg-blue-600"],
+  [class~="bg-indigo-600"], [class~="bg-violet-600"], [class~="bg-purple-600"], [class~="bg-fuchsia-600"],
+  [class~="bg-red-700"], [class~="bg-blue-700"], [class~="bg-indigo-700"], [class~="bg-green-700"] {
+    background-color: #102A43 !important; border-color: #102A43 !important; color: #ffffff !important;
+  }
+
+  [class*="from-red-"], [class*="from-rose-"], [class*="from-blue-"], [class*="from-indigo-"],
+  [class*="from-purple-"], [class*="from-pink-"], [class*="from-orange-"], [class*="from-emerald-"] { --tw-gradient-from: #102A43 var(--tw-gradient-from-position) !important; }
+  [class*="to-red-"], [class*="to-rose-"], [class*="to-blue-"], [class*="to-indigo-"],
+  [class*="to-purple-"], [class*="to-pink-"], [class*="to-orange-"], [class*="to-emerald-"] { --tw-gradient-to: #102A43 var(--tw-gradient-to-position) !important; }
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
   html { @apply font-sans; scroll-behavior: smooth; }
   body { @apply bg-background text-foreground; }
-  ::selection { background: #FDE8E7; color: #102A43; }
+  ::selection { background: #DCE6EE; color: #102A43; }
   a { transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease; }
-  :focus-visible { outline: 2px solid var(--pdfilio-red); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid #102A43; outline-offset: 3px; }
 }
