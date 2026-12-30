@@ -1,0 +1,38 @@
+# PDFilio Affiliate Program — Deployment Notes
+
+## Included functionality
+
+- Authenticated affiliate applications with pending/approved/rejected/suspended states.
+- Unique referral links at `/r/{referralCode}`, 30-day first-party attribution cookie, click logging, and signup attribution.
+- USD commission ledger generated from successful Stripe subscription invoice payments.
+- Idempotent invoice crediting (unique Stripe invoice ID) and charge-refund reversal.
+- Affiliate dashboard, commission review, minimum $25 payout request, and admin payout review.
+- Admin access is restricted to exact email addresses in `AFFILIATE_ADMIN_EMAILS`.
+
+## Required before activation
+
+1. Take and verify a PostgreSQL backup.
+2. Apply `drizzle/affiliate-program.sql` to the same database used by the Next.js app.
+3. Set `AFFILIATE_ADMIN_EMAILS` in the application environment to a comma-separated list of trusted admin login email addresses. Do not use a public or shared email.
+4. Ensure Stripe sends `invoice.payment_succeeded` and `charge.refunded` to the existing `/api/webhooks/stripe` endpoint. Keep the existing webhook signing secret configured.
+5. Confirm that the existing subscriptions table is populated with the Stripe customer ID, user ID and plan before testing commission crediting.
+6. Test with Stripe test-mode customers and test invoices before enabling live affiliate applications.
+
+## Commission policy implemented
+
+- Starter: 20% (2000 basis points)
+- Professional: 25% (2500 basis points)
+- Enterprise: 30% (3000 basis points)
+- Commission base: successful paid invoice amount in USD.
+- New commissions enter `pending`; an admin must approve them before they count toward payout.
+- A Stripe refund reverses the commission associated with that invoice.
+- Minimum payout request: USD $25.
+- Payout requests are manual and must be paid outside the application by an administrator. Mark a request paid only after the transfer is actually completed.
+
+## Important limitations / follow-up
+
+- The current referral attribution is first recorded affiliate per customer account (30-day cookie). Existing customers and self-referrals are not credited.
+- The Stripe webhook currently recognizes plan names using the existing subscription plan field. Verify your Stripe price-to-plan mapping in the existing webhook before live use.
+- Payout processing is manual; no PayPal, Payoneer, Wise, bank, JazzCash or Easypaisa transfer is initiated by this code.
+- The affiliate dashboard currently shows aggregate counts and balances. It does not expose raw customer identities.
+- Do not run the SQL migration on production until the backup and deployment plan are approved.
