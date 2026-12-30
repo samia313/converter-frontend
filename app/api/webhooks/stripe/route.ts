@@ -141,6 +141,18 @@ export async function POST(req: NextRequest) {
         break;
       }
 
+      case 'charge.refunded': {
+        const charge = event.data.object as Stripe.Charge;
+        const invoiceId = typeof (charge as any).invoice === 'string' ? (charge as any).invoice : null;
+        if (invoiceId) {
+          await db.update(affiliateCommissions).set({
+            status: 'reversed',
+            updatedAt: new Date(),
+          }).where(eq(affiliateCommissions.stripeInvoiceId, invoiceId));
+        }
+        break;
+      }
+
       case 'invoice.payment_failed': {
         const invoice = event.data.object as Stripe.Invoice;
         const customerId = invoice.customer as string;
