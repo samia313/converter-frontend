@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import PricingPlans from './pricing-plans'
+import Navbar from '@/components/navbar'
 
 export const metadata: Metadata = {
   title: 'PDFilio Pricing | Starter, Professional and Enterprise Plans',
@@ -22,7 +23,9 @@ export const metadata: Metadata = {
 
 export default function PricingPage() {
   return (
-    <main className="min-h-screen bg-white text-gray-900">
+    <>
+      <Navbar />
+      <main className="min-h-screen bg-white text-gray-900">
       <section className="bg-gradient-to-b from-slate-50 to-white px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-5xl">
           <nav aria-label="Breadcrumb" className="mb-6 text-sm text-gray-500">
@@ -66,6 +69,7 @@ export default function PricingPage() {
           </div>
         </div>
       </section>
-    </main>
+      </main>
+    </>
   )
 }
