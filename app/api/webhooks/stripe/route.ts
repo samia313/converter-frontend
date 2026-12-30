@@ -155,12 +155,48 @@ export async function POST(req: NextRequest) {
 
       case 'charge.refunded': {
         const charge = event.data.object as Stripe.Charge;
-        const invoiceId = typeof (charge as any).invoice === 'string' ? (charge as any).invoice : null;
-        if (invoiceId) {
-          await db.update(affiliateCommissions).set({
-            status: 'reversed',
-            updatedAt: new Date(),
-          }).where(eq(affiliateCommissions.stripeInvoiceId, invoiceId));
+        const invoiceRef = (charge as any).invoice;
+        const invoiceId = typeof invoiceRef === 'string'
+          ? invoiceRef
+          : typeof invoiceRef?.id === 'string' ? invoiceRef.id : null;
+
+        if (!invoiceId) {
+          console.warn('Refunded Stripe charge has no invoice reference; affiliate commission needs manual review.', {
+            chargeId: charge.id,
+          });
+          break;
+        }
+
+        const commissions = await db.select().from(affiliateCommissions)
+          .where(eq(affiliateCommissions.stripeInvoiceId, invoiceId)).limit(1);
+        const commission = commissions[0];
+        if (!commission) break;
+
+        // Stripe amount_refunded is cumulative, so webhook retries and later partial
+        // refunds recalculate from the original sale amount instead of subtracting twice.
+        const refundedCents = Math.min(
+          commission.saleAmountCents,
+          Math.max(0, Number(charge.amount_refunded || 0)),
+        );
+        const remainingSaleCents = Math.max(0, commission.saleAmountCents - refundedCents);
+        const remainingCommissionCents = Math.floor(
+          (remainingSaleCents * commission.rateBps) / 10000,
+        );
+        const fullyRefunded = Number(charge.amount_refunded || 0) >= Number(charge.amount || 0);
+
+        await db.update(affiliateCommissions).set({
+          refundedAmountCents: refundedCents,
+          commissionAmountCents: remainingCommissionCents,
+          status: fullyRefunded ? 'reversed' : commission.status,
+          updatedAt: new Date(),
+        }).where(eq(affiliateCommissions.id, commission.id));
+
+        if (!fullyRefunded) {
+          console.warn('Partial Stripe refund recalculated affiliate commission. If a payout was already made, review it manually.', {
+            invoiceId,
+            refundedCents,
+            remainingCommissionCents,
+          });
         }
         break;
       }
