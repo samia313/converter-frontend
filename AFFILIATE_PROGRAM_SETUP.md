@@ -14,9 +14,10 @@
 1. Take and verify a PostgreSQL backup.
 2. Apply `drizzle/affiliate-program.sql` to the same database used by the Next.js app.
 3. Set `AFFILIATE_ADMIN_EMAILS` in the application environment to a comma-separated list of trusted admin login email addresses. Do not use a public or shared email.
-4. Ensure Stripe sends `invoice.payment_succeeded` and `charge.refunded` to the existing `/api/webhooks/stripe` endpoint. Keep the existing webhook signing secret configured.
-5. Confirm that the existing subscriptions table is populated with the Stripe customer ID, user ID and plan before testing commission crediting.
-6. Test with Stripe test-mode customers and test invoices before enabling live affiliate applications.
+4. Ensure Stripe sends `customer.subscription.created`, `customer.subscription.updated`, `invoice.payment_succeeded`, and `charge.refunded` to the existing `/api/webhooks/stripe` endpoint. Keep the existing webhook signing secret configured.
+5. Configure exact Stripe Price IDs in the application environment: `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PROFESSIONAL`, and `STRIPE_PRICE_ENTERPRISE`. These must match the actual Stripe Price IDs for the corresponding plans; do not guess them. The webhook uses exact matches rather than unreliable substring matching.
+6. Confirm that the existing subscriptions table is populated with the Stripe customer ID and user ID before testing commission crediting.
+7. Test with Stripe test-mode customers and test invoices before enabling live affiliate applications.
 
 ## Commission policy implemented
 
@@ -32,7 +33,7 @@
 ## Important limitations / follow-up
 
 - The current referral attribution is first recorded affiliate per customer account (30-day cookie). Existing customers and self-referrals are not credited.
-- The Stripe webhook currently recognizes plan names using the existing subscription plan field. Verify your Stripe price-to-plan mapping in the existing webhook before live use.
+- The Stripe webhook maps plans using the exact `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PROFESSIONAL`, and `STRIPE_PRICE_ENTERPRISE` environment values. If a Price ID is not mapped, it falls back to the base commission tier; configure all active paid tiers before live use.
 - Payout processing is manual; no PayPal, Payoneer, Wise, bank, JazzCash or Easypaisa transfer is initiated by this code.
 - The affiliate dashboard currently shows aggregate counts and balances. It does not expose raw customer identities.
 - Do not run the SQL migration on production until the backup and deployment plan are approved.
