@@ -32,7 +32,7 @@ export default function ReferralPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar onSelectTool={() => {}} />
+      <Navbar />
 
       <main className="pt-32 pb-20">
         {/* Hero Section */}
