@@ -5,11 +5,13 @@ import Navbar from '@/components/navbar'
 import { Loader2, RefreshCw } from 'lucide-react'
 
 type Profile = { id: string; displayName: string; referralCode: string; status: string; payoutEmail: string | null; createdAt: string }
-type Payout = { id: string; amountCents: number; status: string; payoutEmail: string; payoutMethod: string; requestedAt: string }\ntype Commission = { id: string; plan: string; saleAmountCents: number; commissionAmountCents: number; status: string; stripeInvoiceId: string; createdAt: string }
+type Payout = { id: string; amountCents: number; status: string; payoutEmail: string; payoutMethod: string; requestedAt: string }
+type Commission = { id: string; plan: string; saleAmountCents: number; commissionAmountCents: number; status: string; stripeInvoiceId: string; createdAt: string }
 
 export default function AffiliateAdminPage() {
   const [profiles, setProfiles] = useState<Profile[]>([])
-  const [payouts, setPayouts] = useState<Payout[]>([])\n  const [commissions, setCommissions] = useState<Commission[]>([])
+  const [payouts, setPayouts] = useState<Payout[]>([])
+  const [commissions, setCommissions] = useState<Commission[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
