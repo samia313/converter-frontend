@@ -1,34 +1,45 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import SubscribeButton from '@/components/pricing/subscribe-button'
 
 export const metadata: Metadata = {
-  title: 'Pricing | Free PDF Tools and AI Features',
-  description: 'Explore PDFilio’s free online PDF tools and learn how access, limits, and availability work for AI and premium features.',
+  title: 'Pricing | PDFilio',
+  description: 'Compare PDFilio monthly subscription plans and choose the option that suits your PDF workflow.',
   alternates: { canonical: 'https://pdfilio.com/pricing' },
   openGraph: {
-    title: 'PDFilio Pricing | Free PDF Tools and AI Features',
-    description: 'Compare PDFilio’s free PDF tools with features that may have separate access or usage limits.',
+    title: 'PDFilio Pricing',
+    description: 'Choose a PDFilio monthly subscription plan.',
     url: 'https://pdfilio.com/pricing',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PDFilio Pricing | Free PDF Tools and AI Features',
-    description: 'Explore PDFilio’s free online PDF tools and learn how access, limits, and availability work for AI and premium features.',
+    title: 'PDFilio Pricing',
+    description: 'Choose a PDFilio monthly subscription plan.',
     images: ['/icon-512x512.png'],
   },
 }
 
-const included = [
-  'Access to the available online PDF tools',
-  'Common PDF workflows including merge, split, compression, and conversion',
-  'No payment required to try tools that are marked free',
-]
-
-const notes = [
-  { title: 'Free PDF tools', body: 'Start with the free tools available on PDFilio. Each tool page explains its supported formats and any file or usage limits that apply.' },
-  { title: 'AI and advanced features', body: 'Availability, account requirements, and usage limits can differ by feature. Check the relevant tool page or in-product prompt before relying on a particular limit or capability.' },
-  { title: 'Premium billing', body: 'PDFilio does not currently publish a verified price list on this page. We do not want to display an outdated or unverified subscription price. If a paid option is shown in the product, review its price, billing period, renewal, and cancellation terms before confirming payment.' },
+const plans = [
+  {
+    id: 'starter' as const,
+    name: 'Starter',
+    price: '$4.99',
+    description: 'A simple starting option for regular PDF tasks.',
+  },
+  {
+    id: 'professional' as const,
+    name: 'Professional',
+    price: '$9.99',
+    description: 'An expanded plan for more frequent PDF workflows.',
+    featured: true,
+  },
+  {
+    id: 'enterprise' as const,
+    name: 'Enterprise',
+    price: '$19.99',
+    description: 'A higher-tier option for intensive PDF productivity needs.',
+  },
 ]
 
 export default function PricingPage() {
@@ -39,54 +50,48 @@ export default function PricingPage() {
           <nav aria-label="Breadcrumb" className="mb-6 text-sm text-gray-500">
             <Link href="/" className="hover:underline">Home</Link><span className="mx-2">/</span><span aria-current="page">Pricing</span>
           </nav>
-          <p className="text-sm font-bold uppercase tracking-wider text-red-600">Simple, transparent access</p>
+          <p className="text-sm font-bold uppercase tracking-wider text-red-600">Simple monthly plans</p>
           <h1 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">PDFilio Pricing</h1>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-gray-600">
-            Start with available free PDF tools. Feature access, supported formats, file-size limits, and AI usage can vary by tool, so check the details shown on the tool you plan to use.
+            Start with the free PDF tools, or choose a monthly plan for the paid features available to your account.
+            Review the plan and billing details on Stripe Checkout before confirming payment.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/tools" className="rounded-lg bg-gray-900 px-5 py-3 font-semibold text-white hover:bg-gray-700">Explore PDF tools</Link>
-            <Link href="/faq" className="rounded-lg border border-gray-300 px-5 py-3 font-semibold hover:bg-gray-50">Read pricing FAQs</Link>
-          </div>
         </div>
       </section>
 
       <section className="px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
-          <article className="rounded-2xl border border-gray-200 p-7 shadow-sm">
-            <p className="text-sm font-bold uppercase tracking-wide text-green-700">Get started</p>
-            <h2 className="mt-2 text-2xl font-bold">Free PDF tools</h2>
-            <p className="mt-3 text-3xl font-black">$0 <span className="text-base font-medium text-gray-500">to use tools marked free</span></p>
-            <p className="mt-4 leading-7 text-gray-600">Use available free tools for everyday PDF and document workflows. Limits and supported formats are shown on individual tool pages.</p>
-            <ul className="mt-5 space-y-3">{included.map((item) => <li key={item} className="flex gap-2 text-sm leading-6 text-gray-700"><span aria-hidden="true" className="font-bold text-green-700">✓</span><span>{item}</span></li>)}</ul>
-            <Link href="/tools" className="mt-7 inline-flex font-semibold text-red-700 hover:underline">Browse free tools →</Link>
-          </article>
-          <article className="rounded-2xl border border-gray-200 p-7 shadow-sm">
-            <p className="text-sm font-bold uppercase tracking-wide text-blue-700">Feature-dependent</p>
-            <h2 className="mt-2 text-2xl font-bold">AI and advanced tools</h2>
-            <p className="mt-3 text-3xl font-black">Check in product</p>
-            <p className="mt-4 leading-7 text-gray-600">Some AI or advanced features may have account, usage, or payment requirements. The current tool interface is the source of truth for availability and any price shown.</p>
-            <ul className="mt-5 space-y-3 text-sm leading-6 text-gray-700">
-              <li>• AI PDF summary and document chat</li>
-              <li>• PDF translation and rewriting</li>
-              <li>• OCR and document extraction</li>
-            </ul>
-            <Link href="/ai-tools" className="mt-7 inline-flex font-semibold text-red-700 hover:underline">Explore AI tools →</Link>
-          </article>
+        <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
+          {plans.map((plan) => (
+            <article
+              key={plan.id}
+              className={`rounded-2xl border p-7 shadow-sm ${plan.featured ? 'border-blue-600 ring-2 ring-blue-100' : 'border-gray-200'}`}
+            >
+              {plan.featured && <p className="text-sm font-bold uppercase tracking-wide text-blue-700">Popular</p>}
+              <h2 className="mt-2 text-2xl font-bold">{plan.name}</h2>
+              <p className="mt-4 text-4xl font-black">{plan.price}<span className="text-base font-medium text-gray-500"> / month</span></p>
+              <p className="mt-4 min-h-14 leading-7 text-gray-600">{plan.description}</p>
+              <SubscribeButton plan={plan.id} />
+            </article>
+          ))}
+        </div>
+        <div className="mx-auto mt-8 max-w-6xl rounded-xl border border-gray-200 bg-gray-50 p-6">
+          <h2 className="text-lg font-bold">Prefer to start free?</h2>
+          <p className="mt-2 text-sm leading-6 text-gray-600">
+            You can continue using PDF tools marked free without starting a paid subscription.
+          </p>
+          <Link href="/tools" className="mt-4 inline-flex font-semibold text-red-700 hover:underline">Browse free tools →</Link>
         </div>
       </section>
 
-      <section className="bg-gray-50 px-4 py-14 sm:px-6 lg:px-8">
+      <section className="bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl">
-          <h2 className="text-2xl font-bold sm:text-3xl">What to check before paying</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            {notes.map((note) => <article key={note.title} className="rounded-xl border border-gray-200 bg-white p-5"><h3 className="font-bold">{note.title}</h3><p className="mt-2 text-sm leading-6 text-gray-600">{note.body}</p></article>)}
-          </div>
-          <div className="mt-8 rounded-xl border border-gray-200 bg-white p-6">
-            <h2 className="text-xl font-bold">Need help with pricing?</h2>
-            <p className="mt-2 leading-7 text-gray-600">If you have a question about a price or billing option displayed by PDFilio, contact support before purchasing.</p>
-            <Link href="/contact" className="mt-4 inline-flex font-semibold text-red-700 hover:underline">Contact PDFilio support →</Link>
-          </div>
+          <h2 className="text-2xl font-bold">Before you subscribe</h2>
+          <ul className="mt-5 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-600">
+            <li>All displayed plan prices are monthly and billed through Stripe.</li>
+            <li>Check the amount, billing frequency, and terms on Stripe Checkout before confirming.</li>
+            <li>You must sign in to your PDFilio account before starting a subscription.</li>
+            <li>For billing questions, <Link href="/contact" className="font-semibold text-red-700 hover:underline">contact PDFilio support</Link>.</li>
+          </ul>
         </div>
       </section>
     </main>
