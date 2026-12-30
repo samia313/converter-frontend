@@ -98,7 +98,18 @@ const navLinks = [
   { href: '/developers', label: 'API' },
 ];
 
-export default function Navbar({ onSelectTool = () => {} }: NavbarProps) {
+const toolRoutes: Record<string, string> = {
+  merge: '/merge-pdf', split: '/split-pdf', rotate: '/rotate-pdf', 'remove-pages': '/remove-pages',
+  compress: '/compress-pdf', 'word-to-pdf': '/word-to-pdf', 'excel-to-pdf': '/excel-to-pdf', 'ppt-to-pdf': '/powerpoint-to-pdf',
+  'jpg-to-pdf': '/jpg-to-pdf', 'html-to-pdf': '/html-to-pdf', 'pdf-to-word': '/pdf-to-word', 'pdf-to-excel': '/pdf-to-excel',
+  'pdf-to-ppt': '/pdf-to-powerpoint', 'pdf-to-jpg': '/pdf-to-jpg', 'pdf-to-png': '/pdf-to-png', 'edit-pdf': '/edit-pdf',
+  watermark: '/watermark-pdf', 'page-numbers': '/page-numbers', redact: '/redact-pdf', crop: '/crop-pdf',
+  protect: '/protect-pdf', unlock: '/unlock-pdf', sign: '/sign-pdf', 'chat-pdf': '/ai-chat-pdf',
+  summary: '/ai-pdf-summary', translate: '/ai-translate-pdf', rewrite: '/ai-rewrite-pdf',
+  'research-assistant': '/ai-research-assistant', ocr: '/ocr',
+};
+
+export default function Navbar({ onSelectTool }: NavbarProps) {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileCategory, setMobileCategory] = useState<string | null>(null);
@@ -112,7 +123,11 @@ export default function Navbar({ onSelectTool = () => {} }: NavbarProps) {
   };
 
   const selectTool = (id: string) => {
-    onSelectTool(id);
+    if (onSelectTool) {
+      onSelectTool(id);
+    } else {
+      router.push(toolRoutes[id] ?? '/tools');
+    }
     closeMenus();
   };
 
