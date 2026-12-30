@@ -35,7 +35,6 @@ const categories: Record<string, Category> = {
       { id: 'split', label: 'Split PDF', description: 'Extract pages or split a PDF into files', icon: Scissors },
       { id: 'rotate', label: 'Rotate PDF', description: 'Rotate pages to the right orientation', icon: RotateCw },
       { id: 'remove-pages', label: 'Remove Pages', description: 'Delete unwanted pages from a PDF', icon: Trash2 },
-      { id: 'organize', label: 'Organize PDF', description: 'Rearrange, delete and rotate pages', icon: Layout },
     ],
   },
   optimize: {
@@ -61,6 +60,31 @@ const categories: Record<string, Category> = {
       { id: 'pdf-to-excel', label: 'PDF to Excel', description: 'Extract PDF data into spreadsheets', icon: Grid3X3 },
       { id: 'pdf-to-ppt', label: 'PDF to PowerPoint', description: 'Convert PDFs to presentations', icon: BookOpen },
       { id: 'pdf-to-jpg', label: 'PDF to JPG', description: 'Convert PDF pages to images', icon: Mail },
+      { id: 'pdf-to-png', label: 'PDF to PNG', description: 'Convert PDF pages to PNG images', icon: FileUp },
+    ],
+  },
+  edit: {
+    label: 'Edit & Manage',
+    tools: [
+      { id: 'edit-pdf', label: 'Edit PDF', description: 'Add text, images and shapes to PDF files', icon: Layout },
+      { id: 'watermark', label: 'Watermark PDF', description: 'Add a text or image watermark', icon: Lock },
+      { id: 'page-numbers', label: 'Page Numbers', description: 'Add page numbers to PDF pages', icon: Grid3X3 },
+      { id: 'redact', label: 'Redact PDF', description: 'Permanently remove sensitive content', icon: Lock },
+      { id: 'crop', label: 'Crop PDF', description: 'Crop page margins and content', icon: Scissors },
+      { id: 'protect', label: 'Protect PDF', description: 'Password-protect a PDF document', icon: Lock },
+      { id: 'unlock', label: 'Unlock PDF', description: 'Unlock a PDF you are authorized to access', icon: Lock },
+      { id: 'sign', label: 'Sign PDF', description: 'Add a signature to your PDF', icon: BookOpen },
+    ],
+  },
+  ai: {
+    label: 'AI PDF Tools',
+    tools: [
+      { id: 'chat-pdf', label: 'Chat with PDF', description: 'Ask questions about a document', icon: BookOpen },
+      { id: 'summary', label: 'AI PDF Summary', description: 'Create a concise document summary', icon: Zap },
+      { id: 'translate', label: 'AI Translation', description: 'Translate supported document content', icon: Mail },
+      { id: 'rewrite', label: 'AI Rewrite', description: 'Rewrite and improve document text', icon: BookOpen },
+      { id: 'research-assistant', label: 'AI Research Assistant', description: 'Extract insights from documents', icon: Grid3X3 },
+      { id: 'ocr', label: 'AI OCR', description: 'Extract text from scanned documents', icon: FileUp },
     ],
   },
 };
@@ -107,7 +131,7 @@ export default function Navbar({ onSelectTool = () => {} }: NavbarProps) {
             <Image src="/pdfilio-logo.svg" alt="PDFilio" width={138} height={36} priority className="h-8 w-auto" />
           </Link>
 
-          <div className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex">
+          <div className="hidden min-w-0 flex-1 items-center justify-center gap-1 2xl:flex">
             {Object.entries(categories).map(([key, category]) => (
               <div key={key} className="relative">
                 <button
@@ -140,7 +164,7 @@ export default function Navbar({ onSelectTool = () => {} }: NavbarProps) {
             ))}
           </div>
 
-          <div className="hidden shrink-0 items-center gap-2 xl:flex">
+          <div className="hidden shrink-0 items-center gap-2 2xl:flex">
             {!isPending && session ? (
               <>
                 <Link href="/dashboard" className="whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Dashboard</Link>
@@ -152,14 +176,14 @@ export default function Navbar({ onSelectTool = () => {} }: NavbarProps) {
             <Link href="/pricing" className="whitespace-nowrap rounded-lg bg-[#102A43] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#243F57] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#102A43] focus-visible:ring-offset-2">Get Premium</Link>
           </div>
 
-          <button type="button" aria-label={mobileOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#102A43] xl:hidden">
+          <button type="button" aria-label={mobileOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#102A43] 2xl:hidden">
             {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="max-h-[calc(100vh-72px)] overflow-y-auto border-t border-slate-200 bg-white xl:hidden">
+        <div className="max-h-[calc(100vh-72px)] overflow-y-auto border-t border-slate-200 bg-white 2xl:hidden">
           <div className="mx-auto w-full max-w-2xl px-4 py-3 sm:px-6">
             {Object.entries(categories).map(([key, category]) => (
               <div key={key} className="border-b border-slate-100">
