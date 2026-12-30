@@ -4,6 +4,7 @@ import LiveChatWidget from '@/components/live-chat-widget'
 import StructuredData from '@/components/structured-data'
 import PrivacyConsent from '@/components/privacy-consent'
 import AdSenseScript from '@/components/adsense-script'
+import AffiliateAttribution from '@/components/affiliate-attribution'
 import Footer from '@/components/footer'
 import './globals.css'
 
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body suppressHydrationWarning className="font-sans antialiased bg-white">
         {children}
+        <AffiliateAttribution />
         <Footer />
         <LiveChatWidget />
         <PrivacyConsent />
