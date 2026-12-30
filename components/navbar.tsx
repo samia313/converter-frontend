@@ -35,7 +35,6 @@ const categories: Record<string, Category> = {
       { id: 'split', label: 'Split PDF', description: 'Extract pages or split a PDF into files', icon: Scissors },
       { id: 'rotate', label: 'Rotate PDF', description: 'Rotate pages to the right orientation', icon: RotateCw },
       { id: 'remove-pages', label: 'Remove Pages', description: 'Delete unwanted pages from a PDF', icon: Trash2 },
-      { id: 'organize', label: 'Organize PDF', description: 'Rearrange, delete and rotate pages', icon: Layout },
     ],
   },
   optimize: {
