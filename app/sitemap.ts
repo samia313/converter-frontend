@@ -30,6 +30,9 @@ const staticPages = [
   ['/privacy', 0.3, 'yearly'],
   ['/terms', 0.3, 'yearly'],
   ['/cookies', 0.3, 'yearly'],
+  ['/refund-policy', 0.3, 'yearly'],
+  ['/return-policy', 0.3, 'yearly'],
+  ['/exchange-policy', 0.3, 'yearly'],
 ] as const
 
 const canonicalToolPages = requestedTools.map(({ slug }) => ({
