@@ -17,10 +17,10 @@ export async function POST() {
     if (!profile || profile.status !== 'approved') return NextResponse.json({ error: 'Your affiliate account must be approved.' }, { status: 403 })
     if (!profile.payoutEmail) return NextResponse.json({ error: 'Add a payout email before requesting payment.' }, { status: 400 })
     const [earnedRows, reservedRows] = await Promise.all([
-      db.select({ cents: sql<number>`coalesce(sum(commission_amount_cents), 0)::int` }).from(affiliateCommissions).where(and(
+      db.select({ cents: sql<number>`coalesce(sum("commissionAmountCents"), 0)::int` }).from(affiliateCommissions).where(and(
         eq(affiliateCommissions.affiliateId, profile.id), eq(affiliateCommissions.status, 'approved')
       )),
-      db.select({ cents: sql<number>`coalesce(sum(amount_cents), 0)::int` }).from(affiliatePayoutRequests).where(and(
+      db.select({ cents: sql<number>`coalesce(sum("amountCents"), 0)::int` }).from(affiliatePayoutRequests).where(and(
         eq(affiliatePayoutRequests.affiliateId, profile.id),
         sql`status in ('requested', 'processing', 'paid')`
       )),
