@@ -3,7 +3,7 @@ import { headers } from 'next/headers'
 import { eq, desc } from 'drizzle-orm'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { affiliateProfiles, affiliatePayoutRequests } from '@/lib/db/schema'
+import { affiliateProfiles, affiliatePayoutRequests, affiliateCommissions } from '@/lib/db/schema'
 
 export const runtime = 'nodejs'
 
@@ -16,11 +16,12 @@ async function isAdmin() {
 export async function GET() {
   try {
     if (!await isAdmin()) return NextResponse.json({ error: 'Forbidden.' }, { status: 403 })
-    const [profiles, payouts] = await Promise.all([
+    const [profiles, payouts, commissions] = await Promise.all([
       db.select().from(affiliateProfiles).orderBy(desc(affiliateProfiles.createdAt)),
       db.select().from(affiliatePayoutRequests).orderBy(desc(affiliatePayoutRequests.requestedAt)),
+      db.select().from(affiliateCommissions).orderBy(desc(affiliateCommissions.createdAt)),
     ])
-    return NextResponse.json({ profiles, payouts })
+    return NextResponse.json({ profiles, payouts, commissions })
   } catch (error) {
     console.error('Affiliate admin listing failed:', error)
     return NextResponse.json({ error: 'Unable to load affiliate administration.' }, { status: 500 })
@@ -40,6 +41,13 @@ export async function PATCH(request: NextRequest) {
         .where(eq(affiliateProfiles.id, id)).returning()
       if (!updated[0]) return NextResponse.json({ error: 'Affiliate not found.' }, { status: 404 })
       return NextResponse.json({ profile: updated[0] })
+    }
+    if (['approve-commission', 'reverse-commission'].includes(action)) {
+      const status = action === 'approve-commission' ? 'approved' : 'reversed'
+      const updated = await db.update(affiliateCommissions).set({ status, updatedAt: new Date() })
+        .where(eq(affiliateCommissions.id, id)).returning()
+      if (!updated[0]) return NextResponse.json({ error: 'Commission not found.' }, { status: 404 })
+      return NextResponse.json({ commission: updated[0] })
     }
     if (['mark-paid', 'reject-payout'].includes(action)) {
       const status = action === 'mark-paid' ? 'paid' : 'rejected'
