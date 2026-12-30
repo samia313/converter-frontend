@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 64" role="img" aria-labelledby="title">
+  <title id="title">PDFilio</title>
+  <defs>
+    <linearGradient id="mark" x1="8" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F04438"/><stop offset="1" stop-color="#C81E35"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(3 4)">
+    <path d="M13 2h27l13 13v39a4 4 0 0 1-4 4H13a7 7 0 0 1-7-7V9a7 7 0 0 1 7-7Z" fill="url(#mark)"/>
+    <path d="M40 2v11a3 3 0 0 0 3 3h10L40 2Z" fill="#FFB4A9"/>
+    <path d="M17 21h18M17 29h18M17 37h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M17 45h8" stroke="#FFD8D2" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <text x="72" y="46" font-family="Inter, Arial, sans-serif" font-size="39" font-weight="750" letter-spacing="-1.7" fill="#102A43">PDF<tspan fill="#E3342F">ilio</tspan></text>
+</svg>

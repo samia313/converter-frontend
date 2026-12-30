@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   title: { default: SITE_TITLE, template: '%s | PDFilio' },
   description: SITE_DESCRIPTION,
   applicationName: 'PDFilio',
+  icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }], apple: '/apple-icon.png' },
   referrer: 'strict-origin-when-cross-origin',
   formatDetection: { email: false, telephone: false },
   authors: [{ name: 'PDFilio Team', url: SITE_URL }],
