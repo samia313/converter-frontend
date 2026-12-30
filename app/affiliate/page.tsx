@@ -110,7 +110,7 @@ export default function AffiliateProgram() {
                 <label className="grid gap-1 text-sm font-medium text-gray-700">How will you promote PDFilio?
                   <textarea required maxLength={1000} value={form.promotionMethod} onChange={e => setForm({ ...form, promotionMethod: e.target.value })} rows={4} className="rounded-lg border border-gray-300 bg-white px-3 py-3" />
                 </label>
-                <label className="grid gap-1 text-sm font-medium text-gray-700">Payout email (PayPal)
+                <label className="grid gap-1 text-sm font-medium text-gray-700">Payout contact email (for your preferred payout method)
                   <input required type="email" value={form.payoutEmail} onChange={e => setForm({ ...form, payoutEmail: e.target.value })} className="rounded-lg border border-gray-300 bg-white px-3 py-3" />
                 </label>
                 <button disabled={busy} className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-6 py-3 font-semibold text-white hover:bg-red-700 disabled:opacity-60">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Submit application <ArrowRight className="h-4 w-4" /></button>
@@ -152,7 +152,7 @@ export default function AffiliateProgram() {
           <div className="grid gap-5 md:grid-cols-3">
             {[['Starter','20%','20% of eligible paid subscription invoices'],['Professional','25%','25% of eligible paid subscription invoices'],['Enterprise','30%','30% of eligible paid subscription invoices']].map(([plan,rate,desc]) => <div key={plan} className="rounded-xl border border-gray-200 p-6"><h3 className="font-bold text-gray-900">{plan}</h3><p className="my-3 text-4xl font-black text-red-600">{rate}</p><p className="text-sm text-gray-600">{desc}</p></div>)}
           </div>
-          <div className="mt-8 rounded-xl bg-gray-50 p-6 text-sm leading-6 text-gray-600"><p className="mb-2 flex items-center gap-2 font-semibold text-gray-900"><CheckCircle2 className="h-5 w-5 text-green-600" />Commission and payout terms</p>Commissions are calculated on successful USD subscription payments, recorded as pending, and must be approved before withdrawal. Refunded or disputed payments may be reversed. Payout requests are manually reviewed and the minimum request is $25 USD. The current payout method is PayPal; availability and any provider fees depend on the recipient's country and account eligibility.</div>
+          <div className="mt-8 rounded-xl bg-gray-50 p-6 text-sm leading-6 text-gray-600"><p className="mb-2 flex items-center gap-2 font-semibold text-gray-900"><CheckCircle2 className="h-5 w-5 text-green-600" />Commission and payout terms</p>Commissions are calculated on successful USD subscription payments, recorded as pending, and must be approved before withdrawal. Refunded or disputed payments may be reversed. Payout requests are manually reviewed and the minimum request is $25 USD. Payouts are currently processed manually by the PDFilio team after verifying the recipient's preferred payment details. Do not enter bank passwords or card details.</div>
         </section>
       </main>
     </div>
