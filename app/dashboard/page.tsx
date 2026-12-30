@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { signOut, useSession } from '@/lib/auth-client'
+import BillingManagement from '@/components/billing-management'
 
 export default function DashboardPage() {
   const router = useRouter()
@@ -75,6 +76,8 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
+
+          <BillingManagement />
 
           <div className="mt-8">
             <Link
