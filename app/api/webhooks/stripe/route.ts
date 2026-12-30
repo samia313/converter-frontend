@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
-import { subscription } from '@/lib/db/schema';
+import { subscription, affiliateReferrals, affiliateProfiles, affiliateCommissions } from '@/lib/db/schema';
+import { commissionRateBps, getPlanName } from '@/lib/affiliate';
 import { eq } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
@@ -89,14 +90,54 @@ export async function POST(req: NextRequest) {
         const invoice = event.data.object as Stripe.Invoice;
         const customerId = invoice.customer as string;
 
-        // Update subscription status to active
-        await db
-          .update(subscription)
-          .set({
-            status: 'active',
-            updatedAt: new Date(),
-          })
-          .where(eq(subscription.stripeCustomerId, customerId));
+        await db.update(subscription).set({
+          status: 'active',
+          updatedAt: new Date(),
+        }).where(eq(subscription.stripeCustomerId, customerId));
+
+        // Credit only paid subscription invoices. Unique invoice IDs make webhook retries idempotent.
+        const subRows = await db.select().from(subscription)
+          .where(eq(subscription.stripeCustomerId, customerId)).limit(1);
+        const customerSubscription = subRows[0];
+        const invoiceAny = invoice as any;
+        const stripeSubscriptionId = typeof invoiceAny.subscription === 'string'
+          ? invoiceAny.subscription
+          : invoiceAny.parent?.subscription_details?.subscription;
+        const paidCents = Number(invoice.amount_paid || 0);
+        const currency = (invoice.currency || 'usd').toLowerCase();
+        if (customerSubscription && paidCents > 0 && currency === 'usd' && stripeSubscriptionId) {
+          const referralRows = await db.select().from(affiliateReferrals)
+            .where(eq(affiliateReferrals.customerUserId, customerSubscription.userId)).limit(1);
+          const referral = referralRows[0];
+          if (referral) {
+            const affiliateRows = await db.select().from(affiliateProfiles)
+              .where(eq(affiliateProfiles.id, referral.affiliateId)).limit(1);
+            const affiliate = affiliateRows[0];
+            if (affiliate?.status === 'approved') {
+              const rateBps = commissionRateBps(customerSubscription.plan);
+              const commissionCents = Math.floor((paidCents * rateBps) / 10000);
+              if (commissionCents > 0) {
+                await db.insert(affiliateCommissions).values({
+                  affiliateId: affiliate.id,
+                  referralId: referral.id,
+                  stripeInvoiceId: invoice.id,
+                  stripeSubscriptionId,
+                  plan: getPlanName(customerSubscription.plan),
+                  rateBps,
+                  saleAmountCents: paidCents,
+                  commissionAmountCents: commissionCents,
+                  currency: 'usd',
+                  status: 'pending',
+                }).onConflictDoNothing({ target: affiliateCommissions.stripeInvoiceId });
+                await db.update(affiliateReferrals).set({
+                  status: 'converted',
+                  stripeCustomerId: customerId,
+                  convertedAt: referral.convertedAt || new Date(),
+                }).where(eq(affiliateReferrals.id, referral.id));
+              }
+            }
+          }
+        }
         break;
       }
 
