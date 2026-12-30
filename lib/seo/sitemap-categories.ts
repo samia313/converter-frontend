@@ -1,6 +1,5 @@
 import { guides as coreGuides } from '@/lib/content/how-to-guides'
 import { additionalGuides } from '@/lib/content/additional-guides'
-import { editorialBlogPosts } from '@/lib/content/editorial-blog-posts'
 import { requestedTools } from '@/lib/seo/requested-tool-catalog'
 
 export const BASE_URL = 'https://pdfilio.com'
@@ -15,7 +14,7 @@ export const redirectedGuideSlugs = new Set([
   'how-to-convert-pdf-to-png',
 ])
 
-const corePages = ['/', '/tools', '/features', '/blog', '/ai-tools', '/comparisons', '/guides', '/use-cases', '/security', '/about', '/contact', '/pricing', '/faq', '/privacy', '/terms', '/cookies']
+const corePages = ['/', '/tools', '/features', '/ai-tools', '/comparisons', '/guides', '/use-cases', '/security', '/about', '/contact', '/pricing', '/faq', '/privacy', '/terms', '/cookies']
 
 // Only routes that currently have a real page are published in sitemaps.
 // Publish requested tools only after their landing page and processing workflow are present.
@@ -26,9 +25,8 @@ const securityEditing = ['edit-pdf', 'sign-pdf', 'watermark-pdf', 'unlock-pdf', 
 const ocrExtraction = ['ocr', 'ai-ocr', 'ai-table-extraction']
 const aiTools = publishedTools.filter((tool) => tool.group === 'ai').map((tool) => tool.slug)
 const guides = [...coreGuides, ...additionalGuides].filter((g) => !redirectedGuideSlugs.has(g.slug)).map((g) => ({ url: `/guides/${g.slug}` }))
-const blog = editorialBlogPosts.map((p) => ({ url: `/blog/${p.slug}`, lastModified: new Date(p.updatedAt) }))
 
-export const sitemapGroups = { core: corePages, 'pdf-tools': pdfTools, converters, 'security-editing': securityEditing, 'ocr-extraction': ocrExtraction, 'ai-tools': aiTools, guides, blog }
+export const sitemapGroups = { core: corePages, 'pdf-tools': pdfTools, converters, 'security-editing': securityEditing, 'ocr-extraction': ocrExtraction, 'ai-tools': aiTools, guides }
 
 function escapeXml(value: string) {
   return value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&apos;")

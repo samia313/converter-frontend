@@ -19,7 +19,6 @@ const staticPages = [
   ['/features', 0.8, 'monthly'],
   ['/pricing', 0.75, 'monthly'],
   ['/faq', 0.65, 'monthly'],
-  ['/blog', 0.85, 'weekly'],
   ['/ai-tools', 0.8, 'weekly'],
   ['/comparisons', 0.75, 'monthly'],
   ['/guides', 0.8, 'weekly'],

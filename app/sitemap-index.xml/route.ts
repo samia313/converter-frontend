@@ -9,7 +9,6 @@ const categories = [
   'ocr-extraction',
   'ai-tools',
   'guides',
-  'blog',
 ]
 
 export async function GET() {

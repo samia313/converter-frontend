@@ -4,11 +4,4 @@
   <sitemap>
     <loc>https://pdfilio.com/sitemap.xml</loc>
     <lastmod>2026-07-09</lastmod>
-  </sitemap>
-
-  <!-- Blog Sitemap -->
-  <sitemap>
-    <loc>https://pdfilio.com/blog-sitemap.xml</loc>
-    <lastmod>2026-07-09</lastmod>
-  </sitemap>
-</sitemapindex>
+  </sitemap></sitemapindex>

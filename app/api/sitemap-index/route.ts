@@ -3,8 +3,7 @@ import { NextResponse } from 'next/server'
 const SITE_URL = 'https://pdfilio.com'
 
 /**
- * Generate complete sitemap index with all category sitemaps
- * This combines all 1200+ blog posts, guides, comparisons, use cases, and tools
+ * Generate sitemap index for active website sections
  */
 export async function GET() {
   const today = new Date().toISOString().split('T')[0]
@@ -15,30 +14,14 @@ export async function GET() {
     {
       loc: `${SITE_URL}/sitemap.xml`,
       lastmod: today,
-      description: 'Main sitemap with all core pages and 1200+ blog posts'
-    },
-    {
-      loc: `${SITE_URL}/blog-sitemap.xml`,
-      lastmod: today,
-      description: 'Blog posts sitemap (1200 posts)'
+      description: 'Main sitemap with canonical website pages'
     },
     {
       loc: `${SITE_URL}/tools-sitemap.xml`,
       lastmod: today,
       description: 'PDF tools and features sitemap'
     },
-    // Blog Post Sitemap - 1200 individual posts
-    {
-      loc: `${SITE_URL}/api/sitemaps/blog-posts`,
-      lastmod: today,
-      description: 'Individual blog post pages (1200 URLs)'
-    },
     // Category sitemaps
-    {
-      loc: `${SITE_URL}/api/sitemaps/blog`,
-      lastmod: today,
-      description: 'Blog collection pages (10+ URLs)'
-    },
     {
       loc: `${SITE_URL}/api/sitemaps/guides`,
       lastmod: today,
@@ -104,17 +87,9 @@ export async function POST() {
       name: 'Main Sitemap',
       url: `${SITE_URL}/sitemap.xml`,
       type: 'primary',
-      description: 'Main sitemap with all core pages and 1200+ blog posts',
+      description: 'Main sitemap with canonical website pages',
       lastModified: today,
       urls: '2000+',
-    },
-    {
-      name: 'Blog Posts',
-      url: `${SITE_URL}/api/sitemaps/blog`,
-      type: 'category',
-      description: 'All 1200 blog posts (Chat with PDF + existing posts)',
-      lastModified: today,
-      urls: '1200',
     },
     {
       name: 'Guides',
@@ -163,7 +138,7 @@ export async function POST() {
       status: 'success',
       message: 'Complete sitemap index for all website content',
       totalSitemaps: sitemaps.length,
-      estimatedTotalUrls: '2500+',
+      estimatedTotalUrls: 'Website pages and tools',
       lastUpdated: today,
       instructions: {
         googleSearchConsole: 'Add to GSC: https://pdfilio.com/api/sitemap-index',
