@@ -49,11 +49,23 @@ export async function POST(req: NextRequest) {
 
         if (subs.length > 0) {
           const priceId = stripeSubscription.items.data[0]?.price.id;
+
+          // Prefer exact configured Stripe Price IDs. Stripe-generated IDs are opaque;
+          // substring matching is not reliable and can silently assign the wrong rate.
+          const starterPriceId = process.env.STRIPE_PRICE_STARTER;
+          const professionalPriceId = process.env.STRIPE_PRICE_PROFESSIONAL;
+          const enterprisePriceId = process.env.STRIPE_PRICE_ENTERPRISE;
           let plan = 'basic';
 
-          // Map Stripe price IDs to plans
-          if (priceId?.includes('professional')) plan = 'professional';
-          if (priceId?.includes('enterprise')) plan = 'enterprise';
+          if (priceId && starterPriceId && priceId === starterPriceId) plan = 'starter';
+          else if (priceId && professionalPriceId && priceId === professionalPriceId) plan = 'professional';
+          else if (priceId && enterprisePriceId && priceId === enterprisePriceId) plan = 'enterprise';
+          else {
+            console.warn('Stripe price ID has no affiliate plan mapping; defaulting to the base plan.', {
+              priceId,
+              customerId,
+            });
+          }
 
           const sub = stripeSubscription as any;
           await db
