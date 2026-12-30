@@ -8,51 +8,11 @@ const SITE_URL = 'https://pdfilio.com'
 export async function GET() {
   const today = new Date().toISOString().split('T')[0]
 
-  // All sitemaps categorized
+  // Keep this legacy endpoint aligned with the active canonical sitemap routes.
   const sitemaps = [
-    // Main sitemaps
-    {
-      loc: `${SITE_URL}/sitemap.xml`,
-      lastmod: today,
-      description: 'Main sitemap with canonical website pages'
-    },
-    {
-      loc: `${SITE_URL}/tools-sitemap.xml`,
-      lastmod: today,
-      description: 'PDF tools and features sitemap'
-    },
-    // Category sitemaps
-    {
-      loc: `${SITE_URL}/api/sitemaps/guides`,
-      lastmod: today,
-      description: 'Guide pages (150+ URLs)'
-    },
-    {
-      loc: `${SITE_URL}/api/sitemaps/comparisons`,
-      lastmod: today,
-      description: 'Comparison pages (150+ URLs)'
-    },
-    {
-      loc: `${SITE_URL}/api/sitemaps/use-cases`,
-      lastmod: today,
-      description: 'Use case pages (500+ URLs)'
-    },
-    {
-      loc: `${SITE_URL}/api/sitemaps/tools`,
-      lastmod: today,
-      description: 'Tools and features (100+ URLs)'
-    },
-    {
-      loc: `${SITE_URL}/api/sitemaps/pages`,
-      lastmod: today,
-      description: 'Static pages (20+ URLs)'
-    },
-    // Mobile sitemap
-    {
-      loc: `${SITE_URL}/api/sitemaps/mobile`,
-      lastmod: today,
-      description: 'Mobile-friendly URLs'
-    },
+    { loc: `${SITE_URL}/sitemap.xml`, lastmod: today },
+    ...['core', 'pdf-tools', 'converters', 'security-editing', 'ocr-extraction', 'ai-tools', 'guides']
+      .map((category) => ({ loc: `${SITE_URL}/sitemaps/${category}.xml`, lastmod: today })),
   ]
 
   // Generate XML sitemap index
