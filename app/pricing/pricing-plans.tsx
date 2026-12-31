@@ -1,7 +1,7 @@
 'use client'
 
 import Script from 'next/script'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 type Plan = 'starter' | 'pro' | 'advanced'
@@ -40,6 +40,7 @@ export default function PricingPlans() {
   const [sdkReady, setSdkReady] = useState(false)
   const [loading, setLoading] = useState<Plan | null>(null)
   const [message, setMessage] = useState('')
+  const resumedCheckout = useRef(false)
 
   useEffect(() => {
     const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN
@@ -49,18 +50,19 @@ export default function PricingPlans() {
     }
   }, [sdkReady])
 
-  async function startCheckout(plan: Plan) {
+  async function startCheckout(plan: Plan, selectedInterval: Interval = interval) {
     setLoading(plan)
     setMessage('')
     try {
       const response = await fetch('/api/billing/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan, interval }),
+        body: JSON.stringify({ plan, interval: selectedInterval }),
       })
       const data = await response.json()
       if (response.status === 401) {
-        router.push('/login?callbackURL=%2Fpricing')
+        const returnUrl = `/pricing?checkoutPlan=${plan}&billingInterval=${selectedInterval}`
+        router.push(`/login?callbackURL=${encodeURIComponent(returnUrl)}`)
         return
       }
       if (response.status === 409) {
@@ -78,7 +80,7 @@ export default function PricingPlans() {
       window.Paddle.Checkout.open({
         items: [{ priceId: data.priceId, quantity: 1 }],
         customer: { email: data.email },
-        customData: { userId: data.userId, plan, billingInterval: interval },
+        customData: { userId: data.userId, plan, billingInterval: selectedInterval },
         settings: { displayMode: 'overlay', theme: 'light', successUrl: `${window.location.origin}/billing/success` },
       })
     } catch {
@@ -87,6 +89,20 @@ export default function PricingPlans() {
       setLoading(null)
     }
   }
+
+  useEffect(() => {
+    if (!sdkReady || resumedCheckout.current) return
+    const params = new URLSearchParams(window.location.search)
+    const plan = params.get('checkoutPlan')
+    const selectedInterval = params.get('billingInterval')
+    if (!['starter', 'pro', 'advanced'].includes(plan || '') || !['month', 'year'].includes(selectedInterval || '')) return
+    resumedCheckout.current = true
+    const safePlan = plan as Plan
+    const safeInterval = selectedInterval as Interval
+    setInterval(safeInterval)
+    window.history.replaceState({}, '', '/pricing')
+    void startCheckout(safePlan, safeInterval)
+  }, [sdkReady])
 
   return (
     <div>
@@ -107,7 +123,7 @@ export default function PricingPlans() {
             <ul className="mt-6 space-y-3 text-sm leading-6 text-gray-700">
               {plan.features.map((feature) => <li key={feature} className="flex gap-2"><span aria-hidden="true" className="font-bold text-emerald-700">✓</span><span>{feature}</span></li>)}
             </ul>
-            <button type="button" onClick={() => startCheckout(plan.id)} disabled={loading !== null} className="mt-8 w-full rounded-lg bg-[#102A43] px-4 py-3 font-semibold text-white transition hover:bg-[#243F57] disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="button" onClick={() => startCheckout(plan.id, interval)} disabled={loading !== null} className="mt-8 w-full rounded-lg bg-[#102A43] px-4 py-3 font-semibold text-white transition hover:bg-[#243F57] disabled:cursor-not-allowed disabled:opacity-60">
               {loading === plan.id ? 'Opening secure checkout…' : 'Start 7-day free trial'}
             </button>
           </article>
