@@ -8,7 +8,7 @@ import {
   affiliateRefunds,
 } from '@/lib/db/schema'
 import { commissionRateBps, getPlanName } from '@/lib/affiliate'
-import { eq, sql } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import { NextRequest, NextResponse } from 'next/server'
 
 export const runtime = 'nodejs'
@@ -51,7 +51,7 @@ async function recalculateCommissionForRefunds(transactionId: string) {
 
   const refundRows = await db.select({
     refunded: sql<number>`coalesce(sum("amountCents"), 0)::int`,
-  }).from(affiliateRefunds).where(eq(affiliateRefunds.transactionId, transactionId), eq(affiliateRefunds.status, 'approved'))
+  }).from(affiliateRefunds).where(and(eq(affiliateRefunds.transactionId, transactionId), eq(affiliateRefunds.status, 'approved')))
   const refundedCents = Math.min(commission.saleAmountCents, Number(refundRows[0]?.refunded || 0))
   const remainingSaleCents = Math.max(0, commission.saleAmountCents - refundedCents)
   const remainingCommissionCents = Math.floor((remainingSaleCents * commission.rateBps) / 10000)
