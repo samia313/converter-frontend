@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { and, eq } from 'drizzle-orm'
 import { auth } from '@/lib/auth'
@@ -8,14 +8,12 @@ import { AFFILIATE_COOKIE } from '@/lib/affiliate'
 
 export const runtime = 'nodejs'
 
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
     const session = await auth.api.getSession({ headers: await headers() })
     if (!session?.user?.id) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 })
-    const cookieHeader = (await headers()).get('cookie') || ''
-    const match = cookieHeader.match(new RegExp('(?:^|;\\s*)' + AFFILIATE_COOKIE + '=([^;]+)'))
-    if (!match) return NextResponse.json({ attributed: false })
-    const code = decodeURIComponent(match[1])
+    const code = request.cookies.get(AFFILIATE_COOKIE)?.value
+    if (!code) return NextResponse.json({ attributed: false })
     const profiles = await db.select().from(affiliateProfiles).where(and(
       eq(affiliateProfiles.referralCode, code), eq(affiliateProfiles.status, 'approved')
     )).limit(1)
