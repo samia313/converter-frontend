@@ -1,7 +1,14 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { db } from '@/lib/db'
-import { subscription } from '@/lib/db/schema'
-import { eq } from 'drizzle-orm'
+import {
+  subscription,
+  affiliateReferrals,
+  affiliateProfiles,
+  affiliateCommissions,
+  affiliateRefunds,
+} from '@/lib/db/schema'
+import { commissionRateBps, getPlanName } from '@/lib/affiliate'
+import { eq, sql } from 'drizzle-orm'
 import { NextRequest, NextResponse } from 'next/server'
 
 export const runtime = 'nodejs'
@@ -31,6 +38,32 @@ function verifySignature(rawBody: string, signatureHeader: string, secret: strin
   })
 }
 
+function amountInMinorUnits(value: unknown) {
+  const parsed = typeof value === 'string' || typeof value === 'number' ? Number(value) : NaN
+  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : 0
+}
+
+async function recalculateCommissionForRefunds(transactionId: string) {
+  const rows = await db.select().from(affiliateCommissions)
+    .where(eq(affiliateCommissions.stripeInvoiceId, transactionId)).limit(1)
+  const commission = rows[0]
+  if (!commission) return
+
+  const refundRows = await db.select({
+    refunded: sql<number>`coalesce(sum("amountCents"), 0)::int`,
+  }).from(affiliateRefunds).where(eq(affiliateRefunds.transactionId, transactionId))
+  const refundedCents = Math.min(commission.saleAmountCents, Number(refundRows[0]?.refunded || 0))
+  const remainingSaleCents = Math.max(0, commission.saleAmountCents - refundedCents)
+  const remainingCommissionCents = Math.floor((remainingSaleCents * commission.rateBps) / 10000)
+
+  await db.update(affiliateCommissions).set({
+    refundedAmountCents: refundedCents,
+    commissionAmountCents: remainingCommissionCents,
+    status: refundedCents >= commission.saleAmountCents ? 'reversed' : commission.status,
+    updatedAt: new Date(),
+  }).where(eq(affiliateCommissions.id, commission.id))
+}
+
 export async function POST(request: NextRequest) {
   const secret = process.env.PADDLE_WEBHOOK_SECRET
   const signature = request.headers.get('paddle-signature')
@@ -44,11 +77,91 @@ export async function POST(request: NextRequest) {
   try {
     const event = JSON.parse(rawBody)
     const eventType = event?.event_type
+    const data = event?.data || {}
+
+    if (eventType === 'transaction.completed') {
+      const transactionId = typeof data.id === 'string' ? data.id : ''
+      const customerId = typeof data.customer_id === 'string' ? data.customer_id : ''
+      const paddleSubscriptionId = typeof data.subscription_id === 'string' ? data.subscription_id : ''
+      const currency = String(data.currency_code || '').toLowerCase()
+      const paidCents = amountInMinorUnits(data.details?.totals?.total)
+      const priceId = data.items?.[0]?.price?.id
+      const subscriptionRows = customerId
+        ? await db.select().from(subscription).where(eq(subscription.stripeCustomerId, `paddle_${customerId}`)).limit(1)
+        : []
+      const customerSubscription = subscriptionRows[0]
+      const userId = customerSubscription?.userId || data.custom_data?.userId
+      const plan = (typeof priceId === 'string' && planByPrice[priceId]) || customerSubscription?.plan || 'free'
+
+      // Only completed, positive USD subscription transactions earn commission.
+      if (transactionId && userId && paddleSubscriptionId && paidCents > 0 && currency === 'usd' && plan !== 'free') {
+        const referrals = await db.select().from(affiliateReferrals)
+          .where(eq(affiliateReferrals.customerUserId, String(userId))).limit(1)
+        const referral = referrals[0]
+        if (referral) {
+          const affiliates = await db.select().from(affiliateProfiles)
+            .where(eq(affiliateProfiles.id, referral.affiliateId)).limit(1)
+          const affiliate = affiliates[0]
+          if (affiliate?.status === 'approved') {
+            const rateBps = commissionRateBps(plan)
+            const commissionCents = Math.floor((paidCents * rateBps) / 10000)
+            if (commissionCents > 0) {
+              await db.insert(affiliateCommissions).values({
+                affiliateId: affiliate.id,
+                referralId: referral.id,
+                stripeInvoiceId: transactionId,
+                stripeSubscriptionId: paddleSubscriptionId,
+                plan: getPlanName(plan),
+                rateBps,
+                saleAmountCents: paidCents,
+                commissionAmountCents: commissionCents,
+                currency,
+                status: 'pending',
+              }).onConflictDoNothing({ target: affiliateCommissions.stripeInvoiceId })
+              await db.update(affiliateReferrals).set({
+                status: 'converted',
+                stripeCustomerId: customerId ? `paddle_${customerId}` : null,
+                convertedAt: referral.convertedAt || new Date(),
+              }).where(eq(affiliateReferrals.id, referral.id))
+              // A refund webhook can arrive before the transaction webhook; apply
+              // any already-recorded approved adjustments after creating the ledger row.
+              await recalculateCommissionForRefunds(transactionId)
+            }
+          }
+        }
+      }
+      return NextResponse.json({ received: true })
+    }
+
+    if (eventType === 'adjustment.created' || eventType === 'adjustment.updated') {
+      const adjustmentId = typeof data.id === 'string' ? data.id : ''
+      const transactionId = typeof data.transaction_id === 'string' ? data.transaction_id : ''
+      const action = String(data.action || '').toLowerCase()
+      const status = String(data.status || '').toLowerCase()
+      const currency = String(data.currency_code || '').toLowerCase()
+      if (adjustmentId && transactionId && action === 'refund') {
+        const amountCents = amountInMinorUnits(data.totals?.total)
+        await db.insert(affiliateRefunds).values({
+          adjustmentId,
+          transactionId,
+          amountCents,
+          status: status === 'approved' && currency === 'usd' ? 'approved' : status,
+        }).onConflictDoUpdate({
+          target: affiliateRefunds.adjustmentId,
+          set: {
+            amountCents,
+            status: status === 'approved' && currency === 'usd' ? 'approved' : status,
+          },
+        })
+        await recalculateCommissionForRefunds(transactionId)
+      }
+      return NextResponse.json({ received: true })
+    }
+
     if (!['subscription.created', 'subscription.updated', 'subscription.canceled', 'subscription.past_due', 'subscription.paused', 'subscription.resumed'].includes(eventType)) {
       return NextResponse.json({ received: true, ignored: true })
     }
 
-    const data = event?.data
     const customerId = data?.customer_id
     const subscriptionId = data?.id
     if (!customerId || !subscriptionId) return NextResponse.json({ error: 'Subscription event is missing identifiers.' }, { status: 400 })
