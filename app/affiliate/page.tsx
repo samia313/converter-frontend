@@ -40,7 +40,6 @@ export default function AffiliateProgram() {
 
   useEffect(() => {
     void load()
-    void fetch('/api/affiliate/attribute', { method: 'POST' }).catch(() => {})
   }, [load])
 
   async function apply(event: React.FormEvent) {
