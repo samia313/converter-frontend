@@ -82,7 +82,7 @@ export default function AffiliateProgram() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar onSelectTool={() => {}} onNavigateBlog={() => {}} />
+      <Navbar />
       <main className="pt-32 pb-20">
         <section className="mx-auto max-w-5xl px-4 py-12 text-center sm:px-6">
           <div className="mb-5 flex justify-center"><DollarSign className="h-14 w-14 text-red-600" /></div>
