@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer, uuid, varchar } from 'drizzle-orm/pg-core'
+import { pgTable, text, timestamp, boolean, integer, uuid, varchar, index } from 'drizzle-orm/pg-core'
 
 // --- Better Auth required tables -------------------------------------------
 // Column names are camelCase to match Better Auth's defaults. Do not rename.
@@ -205,4 +205,83 @@ export const healthCheckLogs = pgTable('healthCheckLogs', {
   message: text('message'),
   metrics: text('metrics'), // JSON string
   checkedAt: timestamp('checkedAt').notNull().defaultNow(),
+})
+
+
+// --- Affiliate Program ------------------------------------------------------
+// Provider-specific legacy column names are retained for compatibility with
+// existing app conventions; Paddle transaction/subscription IDs are stored here.
+export const affiliateProfiles = pgTable('affiliate_profiles', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('userId').notNull().unique(),
+  referralCode: varchar('referralCode', { length: 32 }).notNull().unique(),
+  status: text('status').notNull().default('pending'),
+  displayName: text('displayName').notNull(),
+  website: text('website'),
+  promotionMethod: text('promotionMethod'),
+  payoutEmail: text('payoutEmail'),
+  payoutMethod: text('payoutMethod').notNull().default('manual'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+export const affiliateClicks = pgTable('affiliate_clicks', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  affiliateId: uuid('affiliateId').notNull(),
+  visitorKey: varchar('visitorKey', { length: 64 }).notNull(),
+  landingPath: text('landingPath'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+}, (table) => ({
+  affiliateCreatedIdx: index('affiliate_clicks_affiliate_created_idx').on(table.affiliateId, table.createdAt),
+}))
+
+export const affiliateReferrals = pgTable('affiliate_referrals', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  affiliateId: uuid('affiliateId').notNull(),
+  customerUserId: text('customerUserId').notNull().unique(),
+  stripeCustomerId: text('stripeCustomerId').unique(),
+  status: text('status').notNull().default('attributed'),
+  attributedAt: timestamp('attributedAt').notNull().defaultNow(),
+  convertedAt: timestamp('convertedAt'),
+})
+
+export const affiliateCommissions = pgTable('affiliate_commissions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  affiliateId: uuid('affiliateId').notNull(),
+  referralId: uuid('referralId').notNull(),
+  stripeInvoiceId: text('stripeInvoiceId').notNull().unique(),
+  stripeSubscriptionId: text('stripeSubscriptionId'),
+  plan: text('plan').notNull(),
+  rateBps: integer('rateBps').notNull(),
+  saleAmountCents: integer('saleAmountCents').notNull(),
+  commissionAmountCents: integer('commissionAmountCents').notNull(),
+  refundedAmountCents: integer('refundedAmountCents').notNull().default(0),
+  currency: varchar('currency', { length: 3 }).notNull().default('usd'),
+  status: text('status').notNull().default('pending'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+}, (table) => ({
+  affiliateCreatedIdx: index('affiliate_commissions_affiliate_created_idx').on(table.affiliateId, table.createdAt),
+}))
+
+export const affiliatePayoutRequests = pgTable('affiliate_payout_requests', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  affiliateId: uuid('affiliateId').notNull(),
+  amountCents: integer('amountCents').notNull(),
+  currency: varchar('currency', { length: 3 }).notNull().default('usd'),
+  status: text('status').notNull().default('requested'),
+  payoutMethod: text('payoutMethod').notNull(),
+  payoutEmail: text('payoutEmail').notNull(),
+  adminNote: text('adminNote'),
+  requestedAt: timestamp('requestedAt').notNull().defaultNow(),
+  processedAt: timestamp('processedAt'),
+})
+
+export const affiliateRefunds = pgTable('affiliate_refunds', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  adjustmentId: text('adjustmentId').notNull().unique(),
+  transactionId: text('transactionId').notNull(),
+  amountCents: integer('amountCents').notNull(),
+  status: text('status').notNull().default('approved'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
 })
