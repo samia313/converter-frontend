@@ -59,7 +59,7 @@ async function recalculateCommissionForRefunds(transactionId: string) {
   await db.update(affiliateCommissions).set({
     refundedAmountCents: refundedCents,
     commissionAmountCents: remainingCommissionCents,
-    status: refundedCents >= commission.saleAmountCents ? 'reversed' : commission.status,
+    status: refundedCents >= commission.saleAmountCents && commission.status !== 'paid' ? 'reversed' : commission.status,
     updatedAt: new Date(),
   }).where(eq(affiliateCommissions.id, commission.id))
 }
@@ -139,8 +139,7 @@ export async function POST(request: NextRequest) {
       const transactionId = typeof data.transaction_id === 'string' ? data.transaction_id : ''
       const action = String(data.action || '').toLowerCase()
       const status = String(data.status || '').toLowerCase()
-      const currency = String(data.currency_code || '').toLowerCase()
-      if (adjustmentId && transactionId && action === 'refund') {
+      if (adjustmentId && transactionId && (action === 'refund' || action === 'chargeback')) {
         const refundPayoutTotals = data.payout_totals
         const refundCurrency = String(refundPayoutTotals?.currency_code || data.currency_code || '').toLowerCase()
         const amountCents = refundCurrency === 'usd'
