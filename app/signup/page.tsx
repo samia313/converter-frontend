@@ -2,11 +2,14 @@
 
 import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { signUp } from '@/lib/auth-client'
 
 export default function SignupPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const requestedCallback = searchParams.get('callbackURL')
+  const callbackURL = requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//') ? requestedCallback : '/dashboard'
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -35,7 +38,7 @@ export default function SignupPage() {
         name: name.trim(),
         email: email.trim(),
         password,
-        callbackURL: '/dashboard',
+        callbackURL,
       })
 
       if (result.error) {
@@ -43,7 +46,7 @@ export default function SignupPage() {
         return
       }
 
-      router.push('/dashboard')
+      router.replace(callbackURL)
       router.refresh()
     } catch {
       setError('Something went wrong. Please try again.')
@@ -152,7 +155,7 @@ export default function SignupPage() {
 
           <p className="text-sm text-center text-gray-600 mt-6">
             Already have an account?{' '}
-            <Link href="/login" className="font-semibold text-blue-700 hover:underline">
+            <Link href={`/login${callbackURL !== '/dashboard' ? `?callbackURL=${encodeURIComponent(callbackURL)}` : ''}`} className="font-semibold text-blue-700 hover:underline">
               Sign in
             </Link>
           </p>
