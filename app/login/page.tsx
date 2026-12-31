@@ -1,14 +1,18 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { signIn } from '@/lib/auth-client'
 
 export default function LoginPage() {
   const router = useRouter()
-  const requestedCallback = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('callbackURL') : null
-  const safeCallback = requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//') ? requestedCallback : null
+  const [safeCallback, setSafeCallback] = useState<string | null>(null)
+
+  useEffect(() => {
+    const requestedCallback = new URLSearchParams(window.location.search).get('callbackURL')
+    setSafeCallback(requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//') ? requestedCallback : null)
+  }, [])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
