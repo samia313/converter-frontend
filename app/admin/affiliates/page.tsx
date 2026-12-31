@@ -38,7 +38,7 @@ export default function AffiliateAdminPage() {
     finally { setBusy('') }
   }
   const button = 'rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold hover:bg-gray-50 disabled:opacity-50'
-  return <div className="min-h-screen bg-white"><Navbar onSelectTool={() => {}} onNavigateBlog={() => {}} /><main className="mx-auto max-w-6xl px-4 pb-20 pt-32">
+  return <div className="min-h-screen bg-white"><Navbar /><main className="mx-auto max-w-6xl px-4 pb-20 pt-32">
     <div className="mb-8 flex items-center justify-between"><div><h1 className="text-3xl font-black text-gray-900">Affiliate administration</h1><p className="text-gray-500">Review applications and payout requests.</p></div><button onClick={() => void load()} className={button}><RefreshCw className="mr-2 inline h-4 w-4" />Refresh</button></div>
     {error && <p role="alert" className="mb-5 rounded-lg bg-red-50 p-4 text-red-700">{error}</p>}
     {loading ? <div className="flex justify-center p-12"><Loader2 className="h-7 w-7 animate-spin" /></div> : <>
