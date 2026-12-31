@@ -7,6 +7,8 @@ import { signUp } from '@/lib/auth-client'
 
 export default function SignupPage() {
   const router = useRouter()
+  const requestedCallback = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('callbackURL') : null
+  const safeCallback = requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//') ? requestedCallback : null
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -154,7 +156,7 @@ export default function SignupPage() {
 
           <p className="text-sm text-center text-gray-600 mt-6">
             Already have an account?{' '}
-            <Link href="/login" className="font-semibold text-blue-700 hover:underline">
+            <Link href={safeCallback ? `/login?callbackURL=${encodeURIComponent(safeCallback)}` : '/login'} className="font-semibold text-blue-700 hover:underline">
               Sign in
             </Link>
           </p>
