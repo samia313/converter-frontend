@@ -36,7 +36,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ cod
       path: '/',
       maxAge: AFFILIATE_COOKIE_MAX_AGE,
     })
-    response.cookies.set(AFFILIATE_COOKIE, code, {
+    // Preserve the first referral source for the full attribution window.
+    // Subsequent affiliate-link visits still count as clicks but cannot replace first-touch attribution.
+    response.cookies.set(AFFILIATE_COOKIE, request.cookies.get(AFFILIATE_COOKIE)?.value || code, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
