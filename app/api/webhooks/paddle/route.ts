@@ -51,7 +51,7 @@ async function recalculateCommissionForRefunds(transactionId: string) {
 
   const refundRows = await db.select({
     refunded: sql<number>`coalesce(sum("amountCents"), 0)::int`,
-  }).from(affiliateRefunds).where(eq(affiliateRefunds.transactionId, transactionId))
+  }).from(affiliateRefunds).where(eq(affiliateRefunds.transactionId, transactionId), eq(affiliateRefunds.status, 'approved'))
   const refundedCents = Math.min(commission.saleAmountCents, Number(refundRows[0]?.refunded || 0))
   const remainingSaleCents = Math.max(0, commission.saleAmountCents - refundedCents)
   const remainingCommissionCents = Math.floor((remainingSaleCents * commission.rateBps) / 10000)
@@ -83,9 +83,10 @@ export async function POST(request: NextRequest) {
       const transactionId = typeof data.id === 'string' ? data.id : ''
       const customerId = typeof data.customer_id === 'string' ? data.customer_id : ''
       const paddleSubscriptionId = typeof data.subscription_id === 'string' ? data.subscription_id : ''
-      const currency = String(data.currency_code || '').toLowerCase()
-      const paidCents = amountInMinorUnits(data.details?.totals?.total)
-      const priceId = data.items?.[0]?.price?.id
+      const payoutTotals = data.details?.payout_totals
+      const currency = String(payoutTotals?.currency_code || data.details?.totals?.currency_code || data.currency_code || '').toLowerCase()
+      const paidCents = Math.max(0, amountInMinorUnits(payoutTotals?.subtotal) - amountInMinorUnits(payoutTotals?.discount))
+      const priceId = data.details?.line_items?.[0]?.price_id || data.items?.[0]?.price?.id
       const subscriptionRows = customerId
         ? await db.select().from(subscription).where(eq(subscription.stripeCustomerId, `paddle_${customerId}`)).limit(1)
         : []
@@ -140,17 +141,21 @@ export async function POST(request: NextRequest) {
       const status = String(data.status || '').toLowerCase()
       const currency = String(data.currency_code || '').toLowerCase()
       if (adjustmentId && transactionId && action === 'refund') {
-        const amountCents = amountInMinorUnits(data.totals?.total)
+        const refundPayoutTotals = data.payout_totals
+        const refundCurrency = String(refundPayoutTotals?.currency_code || data.currency_code || '').toLowerCase()
+        const amountCents = refundCurrency === 'usd'
+          ? Math.max(0, amountInMinorUnits(refundPayoutTotals?.subtotal ?? data.totals?.subtotal) - amountInMinorUnits(refundPayoutTotals?.discount))
+          : 0
         await db.insert(affiliateRefunds).values({
           adjustmentId,
           transactionId,
           amountCents,
-          status: status === 'approved' && currency === 'usd' ? 'approved' : status,
+          status: status === 'approved' && refundCurrency === 'usd' ? 'approved' : status,
         }).onConflictDoUpdate({
           target: affiliateRefunds.adjustmentId,
           set: {
             amountCents,
-            status: status === 'approved' && currency === 'usd' ? 'approved' : status,
+            status: status === 'approved' && refundCurrency === 'usd' ? 'approved' : status,
           },
         })
         await recalculateCommissionForRefunds(transactionId)
