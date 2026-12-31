@@ -14,14 +14,14 @@ export function visitorKey(value: string) {
 
 export function commissionRateBps(plan: string) {
   const normalized = plan.toLowerCase()
-  if (normalized.includes('enterprise')) return 3000
-  if (normalized.includes('professional')) return 2500
+  if (normalized.includes('advanced') || normalized.includes('enterprise')) return 3000
+  if (normalized === 'pro' || normalized.includes('professional')) return 2500
   return 2000
 }
 
 export function getPlanName(plan: string) {
   const normalized = plan.toLowerCase()
-  if (normalized.includes('enterprise')) return 'enterprise'
-  if (normalized.includes('professional')) return 'professional'
+  if (normalized.includes('advanced') || normalized.includes('enterprise')) return 'advanced'
+  if (normalized === 'pro' || normalized.includes('professional')) return 'pro'
   return 'starter'
 }
