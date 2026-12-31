@@ -44,6 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <head suppressHydrationWarning>
+        <meta name="google-adsense-account" content="ca-pub-3342033551482593" />
         <link rel="sitemap" href="/sitemap-index.xml" />
         <Script
           id="pdfilio-adsense"
