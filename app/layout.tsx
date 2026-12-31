@@ -3,8 +3,8 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import LiveChatWidget from '@/components/live-chat-widget'
 import StructuredData from '@/components/structured-data'
 import PrivacyConsent from '@/components/privacy-consent'
-import AdSenseScript from '@/components/adsense-script'
 import Footer from '@/components/footer'
+import Script from 'next/script'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
@@ -45,6 +45,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <head suppressHydrationWarning>
         <link rel="sitemap" href="/sitemap-index.xml" />
+        <Script
+          id="pdfilio-adsense"
+          async
+          strategy="beforeInteractive"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3342033551482593"
+          crossOrigin="anonymous"
+        />
         <StructuredData />
       </head>
       <body suppressHydrationWarning className="font-sans antialiased bg-white">
@@ -52,7 +59,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Footer />
         <LiveChatWidget />
         <PrivacyConsent />
-        <AdSenseScript />
       </body>
     </html>
   )
