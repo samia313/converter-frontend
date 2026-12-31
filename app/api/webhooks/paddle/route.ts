@@ -55,11 +55,14 @@ async function recalculateCommissionForRefunds(transactionId: string) {
   const refundedCents = Math.min(commission.saleAmountCents, Number(refundRows[0]?.refunded || 0))
   const remainingSaleCents = Math.max(0, commission.saleAmountCents - refundedCents)
   const remainingCommissionCents = Math.floor((remainingSaleCents * commission.rateBps) / 10000)
+  let nextStatus = commission.status
+  if (refundedCents >= commission.saleAmountCents && commission.status !== 'paid') nextStatus = 'reversed'
+  else if (refundedCents < commission.saleAmountCents && commission.status === 'reversed') nextStatus = 'pending'
 
   await db.update(affiliateCommissions).set({
     refundedAmountCents: refundedCents,
     commissionAmountCents: remainingCommissionCents,
-    status: refundedCents >= commission.saleAmountCents && commission.status !== 'paid' ? 'reversed' : commission.status,
+    status: nextStatus,
     updatedAt: new Date(),
   }).where(eq(affiliateCommissions.id, commission.id))
 }
@@ -162,7 +165,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ received: true })
     }
 
-    if (!['subscription.created', 'subscription.updated', 'subscription.canceled', 'subscription.past_due', 'subscription.paused', 'subscription.resumed'].includes(eventType)) {
+    if (!['subscription.created', 'subscription.updated', 'subscription.canceled', 'subscription.past_due', 'subscription.paused', 'subscription.resumed', 'subscription.trialing', 'subscription.activated'].includes(eventType)) {
       return NextResponse.json({ received: true, ignored: true })
     }
 
