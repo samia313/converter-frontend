@@ -85,8 +85,8 @@ export default function AffiliateProgram() {
           <p className="mx-auto max-w-2xl text-lg text-gray-600">Earn recurring commissions by referring customers to PDFilio. Track referrals and earnings from your personal dashboard.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <span className="rounded-full bg-red-50 px-4 py-2 font-semibold text-red-700">20% Starter</span>
-            <span className="rounded-full bg-red-50 px-4 py-2 font-semibold text-red-700">25% Professional</span>
-            <span className="rounded-full bg-red-50 px-4 py-2 font-semibold text-red-700">30% Enterprise</span>
+            <span className="rounded-full bg-red-50 px-4 py-2 font-semibold text-red-700">25% Pro</span>
+            <span className="rounded-full bg-red-50 px-4 py-2 font-semibold text-red-700">30% Advanced</span>
           </div>
           <p className="mt-3 text-sm text-gray-500">Minimum payout: $25 USD · Commissions are reviewed before becoming withdrawable.</p>
         </section>
