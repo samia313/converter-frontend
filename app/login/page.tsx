@@ -2,14 +2,11 @@
 
 import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { signIn } from '@/lib/auth-client'
 
 export default function LoginPage() {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const requestedCallback = searchParams.get('callbackURL')
-  const callbackURL = requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//') ? requestedCallback : '/dashboard'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -21,6 +18,8 @@ export default function LoginPage() {
     setLoading(true)
 
     try {
+      const requestedCallback = new URLSearchParams(window.location.search).get('callbackURL')
+      const callbackURL = requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//') ? requestedCallback : '/dashboard'
       const result = await signIn.email({
         email: email.trim(),
         password,
