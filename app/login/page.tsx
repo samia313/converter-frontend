@@ -111,7 +111,17 @@ export default function LoginPage() {
 
           <p className="text-sm text-center text-gray-600 mt-6">
             Don't have an account?{' '}
-            <Link href={safeCallback ? `/signup?callbackURL=${encodeURIComponent(safeCallback)}` : '/signup'} className="font-semibold text-blue-700 hover:underline">
+            <Link
+              href={safeCallback ? `/signup?callbackURL=${encodeURIComponent(safeCallback)}` : '/signup'}
+              onClick={(event) => {
+                const requestedCallback = new URLSearchParams(window.location.search).get('callbackURL')
+                const callbackURL = requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//') ? requestedCallback : null
+                if (callbackURL) {
+                  event.preventDefault()
+                  router.push(`/signup?callbackURL=${encodeURIComponent(callbackURL)}`)
+                }
+              }}
+              className="font-semibold text-blue-700 hover:underline">
               Create account
             </Link>
           </p>
