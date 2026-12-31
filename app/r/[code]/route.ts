@@ -13,13 +13,17 @@ export async function GET(request: NextRequest, context: { params: Promise<{ cod
   const profile = profiles[0]
   const destination = new URL('/', request.url)
   if (!profile || profile.status !== 'approved') return NextResponse.redirect(destination)
+  const requestedPath = request.nextUrl.searchParams.get('to') || '/'
+  const safePath = requestedPath.startsWith('/') && !requestedPath.startsWith('//') && !requestedPath.includes('\\')
+    ? requestedPath.slice(0, 500)
+    : '/'
   const existingVisitor = request.cookies.get('pdfilio_aff_visitor')?.value || randomUUID()
   const key = visitorKey(existingVisitor)
   await db.insert(affiliateClicks).values({
     affiliateId: profile.id, visitorKey: key,
-    landingPath: request.nextUrl.searchParams.get('to')?.startsWith('/') ? request.nextUrl.searchParams.get('to')!.slice(0, 500) : '/',
+    landingPath: safePath,
   })
-  const target = new URL(request.nextUrl.searchParams.get('to')?.startsWith('/') ? request.nextUrl.searchParams.get('to')! : '/', request.url)
+  const target = new URL(safePath, request.url)
   const response = NextResponse.redirect(target)
   response.cookies.set('pdfilio_aff_visitor', existingVisitor, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: AFFILIATE_COOKIE_MAX_AGE })
   response.cookies.set(AFFILIATE_COOKIE, code, {
