@@ -69,6 +69,10 @@ export async function POST(request: NextRequest) {
     const canceledAt = data?.canceled_at ? new Date(data.canceled_at) : null
 
     const existingByUser = await db.select().from(subscription).where(eq(subscription.userId, userId)).limit(1)
+    if (existingByUser[0] && !existingByUser[0].stripeCustomerId.startsWith('paddle_')) {
+      console.error('Paddle event refused to overwrite a different billing provider:', event?.event_id)
+      return NextResponse.json({ error: 'This account is already linked to another billing provider.' }, { status: 409 })
+    }
     const values = {
       stripeCustomerId: customerRef,
       stripeSubscriptionId: subscriptionId,
