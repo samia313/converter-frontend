@@ -8,27 +8,45 @@ import { randomUUID } from 'crypto'
 export const runtime = 'nodejs'
 
 export async function GET(request: NextRequest, context: { params: Promise<{ code: string }> }) {
-  const { code } = await context.params
-  const profiles = await db.select().from(affiliateProfiles).where(eq(affiliateProfiles.referralCode, code)).limit(1)
-  const profile = profiles[0]
   const destination = new URL('/', request.url)
-  if (!profile || profile.status !== 'approved') return NextResponse.redirect(destination)
-  const requestedPath = request.nextUrl.searchParams.get('to') || '/'
-  const safePath = requestedPath.startsWith('/') && !requestedPath.startsWith('//') && !requestedPath.includes('\\')
-    ? requestedPath.slice(0, 500)
-    : '/'
-  const existingVisitor = request.cookies.get('pdfilio_aff_visitor')?.value || randomUUID()
-  const key = visitorKey(existingVisitor)
-  await db.insert(affiliateClicks).values({
-    affiliateId: profile.id, visitorKey: key,
-    landingPath: safePath,
-  })
-  const target = new URL(safePath, request.url)
-  const response = NextResponse.redirect(target)
-  response.cookies.set('pdfilio_aff_visitor', existingVisitor, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: AFFILIATE_COOKIE_MAX_AGE })
-  response.cookies.set(AFFILIATE_COOKIE, code, {
-    httpOnly: true, secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax', path: '/', maxAge: AFFILIATE_COOKIE_MAX_AGE,
-  })
-  return response
+  try {
+    const { code } = await context.params
+    const profiles = await db.select().from(affiliateProfiles)
+      .where(eq(affiliateProfiles.referralCode, code)).limit(1)
+    const profile = profiles[0]
+    if (!profile || profile.status !== 'approved') return NextResponse.redirect(destination)
+
+    const requestedPath = request.nextUrl.searchParams.get('to') || '/'
+    const safePath = requestedPath.startsWith('/') && !requestedPath.startsWith('//') && !requestedPath.includes('\\')
+      ? requestedPath.slice(0, 500)
+      : '/'
+    const existingVisitor = request.cookies.get('pdfilio_aff_visitor')?.value || randomUUID()
+    const key = visitorKey(existingVisitor)
+    await db.insert(affiliateClicks).values({
+      affiliateId: profile.id,
+      visitorKey: key,
+      landingPath: safePath,
+    })
+
+    const response = NextResponse.redirect(new URL(safePath, request.url))
+    response.cookies.set('pdfilio_aff_visitor', existingVisitor, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: AFFILIATE_COOKIE_MAX_AGE,
+    })
+    response.cookies.set(AFFILIATE_COOKIE, code, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: AFFILIATE_COOKIE_MAX_AGE,
+    })
+    return response
+  } catch (error) {
+    // Keep the public site usable if the affiliate migration has not yet been applied.
+    console.error('Affiliate referral redirect unavailable:', error)
+    return NextResponse.redirect(destination)
+  }
 }
