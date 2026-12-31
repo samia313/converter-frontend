@@ -40,6 +40,9 @@ export async function POST(request: NextRequest) {
   }
 
   const existing = await db.select().from(subscription).where(eq(subscription.userId, session.user.id)).limit(1)
+  if (existing[0] && !existing[0].stripeCustomerId.startsWith('paddle_')) {
+    return NextResponse.json({ error: 'This account has an existing billing profile with another payment provider. Please contact support before changing providers.' }, { status: 409 })
+  }
   if (existing[0] && ['active', 'trialing', 'past_due', 'paused'].includes(existing[0].status) && existing[0].plan !== 'free') {
     return NextResponse.json({ error: 'An active subscription already exists for this account. Manage your current plan from your account.' }, { status: 409 })
   }
