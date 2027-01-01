@@ -14,6 +14,12 @@ function getStripe() {
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
 
+const PLAN_BY_PRICE_ID: Record<string, string> = {
+  price_1UsSK8Aq8wvfpJoFA4T7o4YO: 'starter',
+  price_1UsSNkAq8wvfpJoFujI1q07c: 'professional',
+  price_1UsSOZAq8wvfpJoF7MBJJGTM: 'enterprise',
+};
+
 export async function POST(req: NextRequest) {
   const body = await req.text();
   const headersList = await headers();
@@ -40,7 +46,6 @@ export async function POST(req: NextRequest) {
         const stripeSubscription = event.data.object as Stripe.Subscription;
         const customerId = stripeSubscription.customer as string;
 
-        // Find user by stripe customer id
         const subs = await db
           .select()
           .from(subscription)
@@ -48,12 +53,7 @@ export async function POST(req: NextRequest) {
 
         if (subs.length > 0) {
           const priceId = stripeSubscription.items.data[0]?.price.id;
-          let plan = 'basic';
-
-          // Map Stripe price IDs to plans
-          if (priceId?.includes('professional')) plan = 'professional';
-          if (priceId?.includes('enterprise')) plan = 'enterprise';
-
+          const plan = stripeSubscription.metadata?.plan || (priceId ? PLAN_BY_PRICE_ID[priceId] : undefined) || 'starter';
           const sub = stripeSubscription as any;
           await db
             .update(subscription)
@@ -89,7 +89,6 @@ export async function POST(req: NextRequest) {
         const invoice = event.data.object as Stripe.Invoice;
         const customerId = invoice.customer as string;
 
-        // Update subscription status to active
         await db
           .update(subscription)
           .set({
@@ -104,7 +103,6 @@ export async function POST(req: NextRequest) {
         const invoice = event.data.object as Stripe.Invoice;
         const customerId = invoice.customer as string;
 
-        // Update subscription status to past_due
         await db
           .update(subscription)
           .set({
