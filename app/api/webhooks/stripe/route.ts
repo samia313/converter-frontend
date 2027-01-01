@@ -1,127 +1,132 @@
-import { db } from '@/lib/db';
-import { subscription } from '@/lib/db/schema';
-import { eq } from 'drizzle-orm';
-import { headers } from 'next/headers';
-import { NextRequest, NextResponse } from 'next/server';
-import Stripe from 'stripe';
+import { db } from '@/lib/db'
+import { subscription } from '@/lib/db/schema'
+import { and, eq, isNull, or } from 'drizzle-orm'
+import { NextRequest, NextResponse } from 'next/server'
+import Stripe from 'stripe'
+
+export const runtime = 'nodejs'
 
 function getStripe() {
-  if (!process.env.STRIPE_SECRET_KEY) {
-    throw new Error('STRIPE_SECRET_KEY is not set');
-  }
-  return new Stripe(process.env.STRIPE_SECRET_KEY);
+  const secretKey = process.env.STRIPE_SECRET_KEY
+  if (!secretKey) throw new Error('STRIPE_SECRET_KEY is not set')
+  return new Stripe(secretKey)
 }
 
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
+function getPlanForPrice(priceId?: string): string | null {
+  if (!priceId) return null
+  const configured: Array<[string | undefined, string]> = [
+    [process.env.STRIPE_PRICE_ID_STARTER, 'starter'],
+    [process.env.STRIPE_PRICE_ID_PROFESSIONAL, 'professional'],
+    [process.env.STRIPE_PRICE_ID_ENTERPRISE, 'enterprise'],
+  ]
+  return configured.find(([id]) => id && id === priceId)?.[1] ?? null
+}
 
-export async function POST(req: NextRequest) {
-  const body = await req.text();
-  const headersList = await headers();
-  const sig = headersList.get('stripe-signature');
+async function syncSubscription(stripeSubscription: Stripe.Subscription, userIdHint?: string) {
+  const fresh = await getStripe().subscriptions.retrieve(stripeSubscription.id) as unknown as {
+    id: string
+    customer: string | Stripe.Customer
+    status: string
+    metadata?: { userId?: string }
+    items: { data: Array<{ price: { id: string } }> }
+    current_period_start?: number
+    current_period_end?: number
+    canceled_at?: number | null
+  }
+  const customerId = typeof fresh.customer === 'string' ? fresh.customer : fresh.customer.id
+  const userId = userIdHint || fresh.metadata?.userId
+  const mappedPlan = getPlanForPrice(fresh.items.data[0]?.price.id)
+  const plan = mappedPlan || 'free'
+  const status = mappedPlan ? fresh.status : 'unmapped_price'
 
-  let event: Stripe.Event;
+  let rows = await db.select().from(subscription).where(eq(subscription.stripeCustomerId, customerId)).limit(1)
+  if (!rows[0] && userId) {
+    await db.insert(subscription).values({ userId, stripeCustomerId: customerId, plan, status })
+      .onConflictDoNothing({ target: subscription.stripeCustomerId })
+    rows = await db.select().from(subscription).where(eq(subscription.stripeCustomerId, customerId)).limit(1)
+  }
+  if (!rows[0]) throw new Error('No PDFilio account is linked to the Stripe customer')
 
+  await db.update(subscription).set({
+    stripeSubscriptionId: fresh.id,
+    plan,
+    status,
+    currentPeriodStart: fresh.current_period_start ? new Date(fresh.current_period_start * 1000) : null,
+    currentPeriodEnd: fresh.current_period_end ? new Date(fresh.current_period_end * 1000) : null,
+    canceledAt: fresh.canceled_at ? new Date(fresh.canceled_at * 1000) : null,
+    updatedAt: new Date(),
+  }).where(and(
+    eq(subscription.stripeCustomerId, customerId),
+    or(isNull(subscription.stripeSubscriptionId), eq(subscription.stripeSubscriptionId, fresh.id)),
+  ))
+}
+
+export async function POST(request: NextRequest) {
+  const body = await request.text()
+  const signature = request.headers.get('stripe-signature')
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
+
+  let event: Stripe.Event
   try {
-    if (!sig || !webhookSecret) {
-      return NextResponse.json({ error: 'Missing signature or secret' }, { status: 400 });
+    if (!signature || !webhookSecret) {
+      return NextResponse.json({ error: 'Missing Stripe signature or webhook secret' }, { status: 400 })
     }
-
-    const stripe = getStripe();
-    event = stripe.webhooks.constructEvent(body, sig, webhookSecret);
+    event = getStripe().webhooks.constructEvent(body, signature, webhookSecret)
   } catch (error) {
-    console.error('Webhook signature verification failed:', error);
-    return NextResponse.json({ error: 'Webhook signature verification failed' }, { status: 400 });
+    console.error('Stripe webhook signature verification failed:', error)
+    return NextResponse.json({ error: 'Webhook signature verification failed' }, { status: 400 })
   }
 
   try {
     switch (event.type) {
-      case 'customer.subscription.created':
-      case 'customer.subscription.updated': {
-        const stripeSubscription = event.data.object as Stripe.Subscription;
-        const customerId = stripeSubscription.customer as string;
-
-        // Find user by stripe customer id
-        const subs = await db
-          .select()
-          .from(subscription)
-          .where(eq(subscription.stripeCustomerId, customerId));
-
-        if (subs.length > 0) {
-          const priceId = stripeSubscription.items.data[0]?.price.id;
-          let plan = 'basic';
-
-          // Map Stripe price IDs to plans
-          if (priceId?.includes('professional')) plan = 'professional';
-          if (priceId?.includes('enterprise')) plan = 'enterprise';
-
-          const sub = stripeSubscription as any;
-          await db
-            .update(subscription)
-            .set({
-              stripeSubscriptionId: sub.id,
-              plan,
-              status: sub.status,
-              currentPeriodStart: new Date(sub.current_period_start * 1000),
-              currentPeriodEnd: new Date(sub.current_period_end * 1000),
-              updatedAt: new Date(),
-            })
-            .where(eq(subscription.stripeCustomerId, customerId));
+      case 'checkout.session.completed': {
+        const checkout = event.data.object as Stripe.Checkout.Session
+        if (checkout.mode === 'subscription' && checkout.subscription) {
+          const subscriptionId = typeof checkout.subscription === 'string' ? checkout.subscription : checkout.subscription.id
+          const stripeSubscription = await getStripe().subscriptions.retrieve(subscriptionId)
+          await syncSubscription(stripeSubscription, checkout.metadata?.userId || checkout.client_reference_id || undefined)
         }
-        break;
+        break
       }
-
+      case 'customer.subscription.created':
+      case 'customer.subscription.updated':
+      case 'customer.subscription.paused':
+      case 'customer.subscription.resumed':
+        await syncSubscription(event.data.object as Stripe.Subscription)
+        break
       case 'customer.subscription.deleted': {
-        const stripeSubscription = event.data.object as Stripe.Subscription;
-        const customerId = stripeSubscription.customer as string;
-
-        await db
-          .update(subscription)
-          .set({
-            status: 'canceled',
-            canceledAt: new Date(),
-            updatedAt: new Date(),
-          })
-          .where(eq(subscription.stripeCustomerId, customerId));
-        break;
+        const deleted = event.data.object as Stripe.Subscription
+        const customerId = typeof deleted.customer === 'string' ? deleted.customer : deleted.customer.id
+        await db.update(subscription).set({
+          stripeSubscriptionId: null,
+          plan: 'free',
+          status: 'canceled',
+          currentPeriodStart: null,
+          currentPeriodEnd: null,
+          canceledAt: new Date(),
+          updatedAt: new Date(),
+        }).where(and(
+          eq(subscription.stripeCustomerId, customerId),
+          eq(subscription.stripeSubscriptionId, deleted.id),
+        ))
+        break
       }
-
-      case 'invoice.payment_succeeded': {
-        const invoice = event.data.object as Stripe.Invoice;
-        const customerId = invoice.customer as string;
-
-        // Update subscription status to active
-        await db
-          .update(subscription)
-          .set({
-            status: 'active',
-            updatedAt: new Date(),
-          })
-          .where(eq(subscription.stripeCustomerId, customerId));
-        break;
-      }
-
+      case 'invoice.paid':
       case 'invoice.payment_failed': {
-        const invoice = event.data.object as Stripe.Invoice;
-        const customerId = invoice.customer as string;
-
-        // Update subscription status to past_due
-        await db
-          .update(subscription)
-          .set({
-            status: 'past_due',
-            updatedAt: new Date(),
-          })
-          .where(eq(subscription.stripeCustomerId, customerId));
-        break;
+        const invoice = event.data.object as Stripe.Invoice & { subscription?: string | Stripe.Subscription | null }
+        if (invoice.subscription) {
+          const subscriptionId = typeof invoice.subscription === 'string' ? invoice.subscription : invoice.subscription.id
+          const stripeSubscription = await getStripe().subscriptions.retrieve(subscriptionId)
+          await syncSubscription(stripeSubscription)
+        }
+        break
       }
-
       default:
-        console.log(`Unhandled event type: ${event.type}`);
+        break
     }
-
-    return NextResponse.json({ received: true });
+    return NextResponse.json({ received: true })
   } catch (error) {
-    console.error('Error processing webhook:', error);
-    return NextResponse.json({ error: 'Error processing webhook' }, { status: 500 });
+    console.error('Stripe webhook processing failed:', error)
+    return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 })
   }
 }
