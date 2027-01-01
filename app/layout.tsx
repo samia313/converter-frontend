@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import LiveChatWidget from '@/components/live-chat-widget'
 import StructuredData from '@/components/structured-data'
 import PrivacyConsent from '@/components/privacy-consent'
+import AffiliateAttribution from '@/components/affiliate-attribution'
 import Footer from '@/components/footer'
 import Script from 'next/script'
 import './globals.css'
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Footer />
         <LiveChatWidget />
         <PrivacyConsent />
+        <AffiliateAttribution />
       </body>
     </html>
   )

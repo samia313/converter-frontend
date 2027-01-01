@@ -1,12 +1,18 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { signUp } from '@/lib/auth-client'
 
 export default function SignupPage() {
   const router = useRouter()
+  const [safeCallback, setSafeCallback] = useState<string | null>(null)
+
+  useEffect(() => {
+    const requestedCallback = new URLSearchParams(window.location.search).get('callbackURL')
+    setSafeCallback(requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//') ? requestedCallback : null)
+  }, [])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -31,11 +37,13 @@ export default function SignupPage() {
     setLoading(true)
 
     try {
+      const requestedCallback = new URLSearchParams(window.location.search).get('callbackURL')
+      const callbackURL = requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//') ? requestedCallback : '/dashboard'
       const result = await signUp.email({
         name: name.trim(),
         email: email.trim(),
         password,
-        callbackURL: '/dashboard',
+        callbackURL,
       })
 
       if (result.error) {
@@ -43,7 +51,7 @@ export default function SignupPage() {
         return
       }
 
-      router.push('/dashboard')
+      router.replace(callbackURL)
       router.refresh()
     } catch {
       setError('Something went wrong. Please try again.')
@@ -152,7 +160,7 @@ export default function SignupPage() {
 
           <p className="text-sm text-center text-gray-600 mt-6">
             Already have an account?{' '}
-            <Link href="/login" className="font-semibold text-blue-700 hover:underline">
+            <Link href={safeCallback ? `/login?callbackURL=${encodeURIComponent(safeCallback)}` : '/login'} className="font-semibold text-blue-700 hover:underline">
               Sign in
             </Link>
           </p>

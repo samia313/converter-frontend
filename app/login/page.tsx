@@ -1,12 +1,18 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { signIn } from '@/lib/auth-client'
 
 export default function LoginPage() {
   const router = useRouter()
+  const [safeCallback, setSafeCallback] = useState<string | null>(null)
+
+  useEffect(() => {
+    const requestedCallback = new URLSearchParams(window.location.search).get('callbackURL')
+    setSafeCallback(requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//') ? requestedCallback : null)
+  }, [])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -18,10 +24,12 @@ export default function LoginPage() {
     setLoading(true)
 
     try {
+      const requestedCallback = new URLSearchParams(window.location.search).get('callbackURL')
+      const callbackURL = requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//') ? requestedCallback : '/dashboard'
       const result = await signIn.email({
         email: email.trim(),
         password,
-        callbackURL: '/dashboard',
+        callbackURL,
       })
 
       if (result.error) {
@@ -29,7 +37,7 @@ export default function LoginPage() {
         return
       }
 
-      router.push('/dashboard')
+      router.replace(callbackURL)
       router.refresh()
     } catch {
       setError('Something went wrong. Please try again.')
@@ -103,7 +111,17 @@ export default function LoginPage() {
 
           <p className="text-sm text-center text-gray-600 mt-6">
             Don't have an account?{' '}
-            <Link href="/signup" className="font-semibold text-blue-700 hover:underline">
+            <Link
+              href={safeCallback ? `/signup?callbackURL=${encodeURIComponent(safeCallback)}` : '/signup'}
+              onClick={(event) => {
+                const requestedCallback = new URLSearchParams(window.location.search).get('callbackURL')
+                const callbackURL = requestedCallback?.startsWith('/') && !requestedCallback.startsWith('//') ? requestedCallback : null
+                if (callbackURL) {
+                  event.preventDefault()
+                  router.push(`/signup?callbackURL=${encodeURIComponent(callbackURL)}`)
+                }
+              }}
+              className="font-semibold text-blue-700 hover:underline">
               Create account
             </Link>
           </p>
