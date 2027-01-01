@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { headers } from 'next/headers'
-import { eq, desc } from 'drizzle-orm'
+import { and, desc, eq, inArray } from 'drizzle-orm'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { affiliateProfiles, affiliatePayoutRequests, affiliateCommissions } from '@/lib/db/schema'
@@ -44,16 +44,27 @@ export async function PATCH(request: NextRequest) {
     }
     if (['approve-commission', 'reverse-commission'].includes(action)) {
       const status = action === 'approve-commission' ? 'approved' : 'reversed'
+      const allowedCurrentStatuses = action === 'approve-commission' ? ['pending'] : ['pending', 'approved']
       const updated = await db.update(affiliateCommissions).set({ status, updatedAt: new Date() })
-        .where(eq(affiliateCommissions.id, id)).returning()
-      if (!updated[0]) return NextResponse.json({ error: 'Commission not found.' }, { status: 404 })
+        .where(and(
+          eq(affiliateCommissions.id, id),
+          inArray(affiliateCommissions.status, allowedCurrentStatuses),
+        )).returning()
+      if (!updated[0]) return NextResponse.json({
+        error: 'Commission not found or cannot be changed from its current status.',
+      }, { status: 409 })
       return NextResponse.json({ commission: updated[0] })
     }
     if (['mark-paid', 'reject-payout'].includes(action)) {
       const status = action === 'mark-paid' ? 'paid' : 'rejected'
       const updated = await db.update(affiliatePayoutRequests).set({ status, processedAt: new Date() })
-        .where(eq(affiliatePayoutRequests.id, id)).returning()
-      if (!updated[0]) return NextResponse.json({ error: 'Payout request not found.' }, { status: 404 })
+        .where(and(
+          eq(affiliatePayoutRequests.id, id),
+          inArray(affiliatePayoutRequests.status, ['requested', 'processing']),
+        )).returning()
+      if (!updated[0]) return NextResponse.json({
+        error: 'Payout request not found or already processed.',
+      }, { status: 409 })
       return NextResponse.json({ payout: updated[0] })
     }
     return NextResponse.json({ error: 'Unsupported action.' }, { status: 400 })
