@@ -92,10 +92,14 @@ export default function AffiliateProgram() {
             <span className="rounded-full bg-red-50 px-4 py-2 font-semibold text-red-700">25% Pro</span>
             <span className="rounded-full bg-red-50 px-4 py-2 font-semibold text-red-700">30% Advanced</span>
           </div>
-          <p className="mt-3 text-sm text-gray-500">Minimum payout: $25 USD · Commissions are reviewed before becoming withdrawable.</p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <a href="#affiliate-application" className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-7 py-3 font-semibold text-white transition hover:bg-red-700">Apply Now <ArrowRight className="h-4 w-4" /></a>
+            <a href="/affiliate/affiliate-starter-kit.txt" download className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-7 py-3 font-semibold text-gray-900 transition hover:bg-gray-50">Download Resources</a>
+          </div>
+          <p className="mt-3 text-sm text-gray-500">Plans: Starter $10/mo · Pro $40/mo · Advanced $120/mo. Annual plans: $100 · $400 · $1,200. Minimum payout: $25 USD. Commissions are reviewed before becoming withdrawable.</p>
         </section>
 
-        <section className="mx-auto max-w-5xl px-4 sm:px-6">
+        <section id="affiliate-application" className="mx-auto max-w-5xl scroll-mt-28 px-4 sm:px-6">
           {error && <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">{error}</div>}
           {message && <div role="status" className="mb-5 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800">{message}</div>}
           {loading ? (
@@ -162,7 +166,7 @@ export default function AffiliateProgram() {
         <section className="mx-auto mt-20 max-w-5xl px-4 sm:px-6">
           <h2 className="mb-8 text-center text-3xl font-bold text-gray-900">How commissions work</h2>
           <div className="grid gap-5 md:grid-cols-3">
-            {[['Starter','20%','20% of eligible paid subscription sales'],['Pro','25%','25% of eligible paid subscription sales'],['Advanced','30%','30% of eligible paid subscription sales']].map(([plan,rate,desc]) => <div key={plan} className="rounded-xl border border-gray-200 p-6"><h3 className="font-bold text-gray-900">{plan}</h3><p className="my-3 text-4xl font-black text-red-600">{rate}</p><p className="text-sm text-gray-600">{desc}</p></div>)}
+            {[['Starter','20%','$10 monthly · $100 yearly'],['Pro','25%','$40 monthly · $400 yearly'],['Advanced','30%','$120 monthly · $1,200 yearly']].map(([plan,rate,desc]) => <div key={plan} className="rounded-xl border border-gray-200 p-6"><h3 className="font-bold text-gray-900">{plan}</h3><p className="my-3 text-4xl font-black text-red-600">{rate}</p><p className="text-sm text-gray-600">{desc}</p><p className="mt-2 text-xs text-gray-500">Commission on eligible paid subscription sales.</p></div>)}
           </div>
           <div className="mt-8 rounded-xl bg-gray-50 p-6 text-sm leading-6 text-gray-600"><p className="mb-2 flex items-center gap-2 font-semibold text-gray-900"><CheckCircle2 className="h-5 w-5 text-green-600" />Commission and payout terms</p>Commissions are calculated on successful subscription payments converted to the Paddle payout currency (USD), recorded as pending, and must be approved before withdrawal. Refunded or disputed payments may be reversed. Payout requests are manually reviewed and the minimum request is $25 USD. Payouts are currently processed manually by the PDFilio team after verifying the recipient's preferred payment details. Do not enter bank passwords or card details.</div>
         </section>
